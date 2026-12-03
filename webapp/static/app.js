@@ -69,6 +69,7 @@ const Data = {
       return [...found, ...this.rank(idx.programs, term, found.length ? Math.min(5, limit) : limit)];
     }
     if (!this.static) return readJson(p);
+    if (path === "api/advice" && !q.has("year")) q.set("year", this.meta.years[0]);
     const year = q.get("year");
     if (path === "api/coverage") return this.file("data/coverage.json");
     if (path === "api/network") return this.file("data/network.json");
@@ -96,6 +97,7 @@ Data.ready = Data.init();
 const api = (p) => Data.request(p);
 const esc = (s) => String(s ?? "").replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
 const fmt = (x) => (x == null || x === "" ? "" : Number(x).toLocaleString("vi-VN", { maximumFractionDigits: 2 }));
+const inferredScale = (r) => r.flag === "quy_doi_suy_luan" ? `<span class="eq">thang 30 (suy luận)</span>` : "";
 const PT = { CHUAN: "", CLC: "CLC", TIEN_TIEN: "Tiên tiến", LIEN_KET: "Liên kết", TIENG_ANH: "Tiếng Anh", PHAN_HIEU: "Phân hiệu", TAI_NANG: "Tài năng" };
 const uniCell = (r) => `<span title="${esc(r.uni_name)}">${esc(shortUni(r.uni_name))}</span> <span class="sub">${esc(r.uni_code)}</span>`;
 const shortUni = (n) => String(n || "").replace(/^(Trường\s+)?(Đại\s+Học|Đại\s+học)\s+/i, "ĐH ").replace(/^Học\s+Viện\s+/i, "HV ");
@@ -187,7 +189,8 @@ function renderUniGrid() {
   $("#uni-grid").innerHTML = items.length ? items.map((u) => `<button type="button" class="uni-card" data-uni="${esc(u.uni_code)}" data-year="${u.latest_year}">
     <span class="uni-code-badge">${esc(u.uni_code)}</span><span class="uni-card-name">${esc(u.name)}</span>
     <span class="sub">${u.n_programs} mã xét tuyển · ${u.n_methods} phương thức · ${u.latest_year}</span>
-    ${u.first_year > 2024 ? `<span class="sub">mới có ${u.first_year}</span>` : ""}
+    ${u.first_year > META.years.at(-1) ? `<span class="sub">mới có ${u.first_year}</span>` : ""}
+    ${u.latest_year < META.years[0] ? `<span class="sub">dữ liệu đến ${u.latest_year}</span>` : ""}
     <span class="sub">${esc(u.province)}</span>${u.vnur_rank != null ? rankHtml(u) : ""}</button>`).join("") : `<p class="muted">Không tìm thấy trường phù hợp.</p>`;
 }
 $("#uni-q").addEventListener("input", renderUniGrid);
@@ -264,12 +267,12 @@ async function loadUni() {
   }
   const cols = d.methods;
   const more = (r, m) => r.scores[m + "_more"] || [];
-  const cell = (c) => !c ? "" : `${fmt(c.score)}${c.equiv != null ? `<span class="eq">≈ ${fmt(c.equiv)}/30</span>` : ""}`;
+  const cell = (c) => !c ? "" : `${fmt(c.score)}${inferredScale(c)}${c.equiv != null ? `<span class="eq">≈ ${fmt(c.equiv)}/30</span>` : ""}`;
   const body = d.rows.map((r) => `<tr>
       <td class="code" data-label="Mã">${esc(r.program_code)}</td>
       <td class="prog main">${esc(r.program_name)}${tag(r.program_type)}${r.notes.length ? `<div class="sub">${esc(r.notes.join(" · "))}</div>` : ""}</td>
       <td class="combo" data-label="Tổ hợp">${comboHtml(r.combos)}</td>
-      ${cols.map((m) => `<td class="num" data-label="${esc(m.method_name)}">${cell(r.scores[m.method])}${more(r, m.method).map((c) => `<span class="eq">${fmt(c.score)}</span>`).join("")}</td>`).join("")}
+      ${cols.map((m) => `<td class="num" data-label="${esc(m.method_name)}">${cell(r.scores[m.method])}${more(r, m.method).map((c) => `<div class="eq">${cell(c)}</div>`).join("")}</td>`).join("")}
     </tr>`).join("");
   out.innerHTML = `<div class="card">
     <div class="head"><h2>${esc(d.university.name)} <span class="sub">(${esc(d.university.uni_code)})</span></h2>
@@ -318,7 +321,7 @@ async function loadMajor() {
     <tbody>${d.rows.map((r) => `<tr><td class="main">${uniCell(r)}</td>
       <td data-label="Chương trình">${esc(r.program_name)}${tag(r.program_type)}</td><td class="sub" data-label="Phương thức">${esc(r.method_name)}</td>
       <td class="sub" data-label="Tổ hợp">${comboHtml(r.combos)}</td>
-      <td class="num" data-label="Điểm chuẩn">${fmt(r.score)}<span class="sub"> /${r.scale_max ?? "?"}</span></td></tr>`).join("")}</tbody></table></div></div>`;
+      <td class="num" data-label="Điểm chuẩn">${fmt(r.score)}${inferredScale(r) || `<span class="sub"> /${r.scale_max ?? "?"}</span>`}</td></tr>`).join("")}</tbody></table></div></div>`;
 }
 
 $("#major-out").addEventListener("click", (e) => {
@@ -521,7 +524,7 @@ function crawlHtml(c) {
     ["API 1 · danh mục trường", `<code>${esc(c.apis[0])}</code> → ${dash(c.catalog)} cơ sở, trong đó ${dash(c.universities)} trường đại học được tải điểm`],
     ["API 2 · điểm chuẩn", `<code>${esc(c.apis[1])}</code> → mỗi trường × mỗi năm 1 request`],
     ["Các năm", c.years.length ? c.years.join(", ") : "—"],
-    ["Số request điểm chuẩn", `${dash(c.requests)}${c.universities && c.years.length ? ` (= ${c.universities} trường × ${c.years.length} năm)` : ""} · lỗi: ${dash(c.errors)}`],
+    ["Lượt tải điểm chuẩn (kể cả chạy lại)", `${dash(c.requests)} · lượt ghi lỗi: ${dash(c.errors)}`],
     ["Kết quả", `${dash(c.pages_with_rows)} trang có điểm · ${dash(c.unis_with_rows)} trường có điểm · ${dash(c.raw_rows)} dòng thô`],
     ["Thời gian chạy", c.started ? `${hhmm(c.started)} → ${hhmm(c.finished)}` : "—"],
     ["Lịch sự với máy chủ", `Nghỉ ≥ ${fmt(c.delay_seconds)} giây giữa 2 request (cộng thêm ngẫu nhiên 0–0,5 giây); ${c.robots ? "kiểm robots.txt trước mỗi request" : "—"}; chạy lại bỏ qua file đã tải`],
@@ -567,11 +570,11 @@ async function loadCoverage() {
       <h2>Độ hot trong tab Tư vấn</h2>
       <p><b>Độ hot = 0,5 × điểm trường + 0,3 × điểm ngành + 0,2 × điểm xu hướng</b>, mỗi phần trong khoảng 0–1; kết quả xếp từ cao xuống thấp.</p>
       <ul><li><b>Điểm trường</b>: hạng VNUR 2026 trực tiếp 1 → 1,0 … 100 → 0,01 (= (101 − hạng)/100); hạng kế thừa đại học mẹ nhân 0,8; chưa xếp hạng = 0.</li>
-      <li><b>Điểm ngành</b>: percentile của mức tăng số trường mở ngành (mã ngành 7 số) từ 2024 đến 2026, lấy từ bậc của nút ngành trong mạng G1. ${META.stats.hot_majors} ngành (10% cao nhất) gắn nhãn “Ngành hot 2026”. Dòng chưa có mã ngành = 0.</li>
-      <li><b>Điểm xu hướng</b>: percentile mức thay đổi điểm chuẩn 2025 → 2026 của chính chương trình (cùng trường, mã chương trình, phương thức, thang điểm), so trong cùng phương thức; thiếu một trong hai năm = 0,5.</li></ul>
+      <li><b>Điểm ngành</b>: percentile của mức tăng số trường mở ngành (mã ngành 7 số) từ ${META.years[0] - 2} đến ${META.years[0]}, lấy từ bậc của nút ngành trong mạng G1. ${META.stats.hot_majors} ngành (10% cao nhất) gắn nhãn “Ngành hot ${META.years[0]}”. Dòng chưa có mã ngành = 0.</li>
+      <li><b>Điểm xu hướng</b>: percentile mức thay đổi điểm chuẩn ${META.years[0] - 1} → ${META.years[0]} của chính chương trình (cùng trường, mã chương trình, phương thức, thang điểm), so trong cùng phương thức. Thiếu một trong hai năm = 0,5.</li></ul>
       <p>Đề án: ${META.stats.dean_unis}/${META.stats.unis} trường có bài nguồn <a href="https://huongnghiep.hocmai.vn/" target="_blank" rel="noopener">HOCMAI</a>; mỗi phương thức tách thành đối tượng, điều kiện, cách tính điểm, điểm cộng, chỉ tiêu, ghi chú (gạch đầu dòng ngắn, không chép nguyên đoạn). Tỉnh/thành dùng địa chỉ chính thức đã đối chiếu, VNUR và HOCMAI; thống nhất tên tỉnh sau sắp xếp 2025. Còn ${d.universities.filter((u) => u.province === "Khác").length} trường “Khác”. Với trường có nhiều cơ sở dùng tỉnh trụ sở chính; phân hiệu có mã riêng dùng tỉnh của phân hiệu.</p>
       <div class="tbl-wrap"><table><thead><tr><th>Trường</th>${d.years.map((y) => `<th class="num">${y}</th>`).join("")}</tr></thead><tbody>
-      ${d.universities.map((u) => `<tr><td><a href="#uni/${esc(u.uni_code)}/${d.years[0]}" data-uni="${esc(u.uni_code)}">${esc(u.uni_code)} · ${esc(u.name)}</a></td>${d.years.map((y) => `<td class="num">${u.counts[y] ? fmt(u.counts[y]) : "—"}</td>`).join("")}</tr>`).join("")}</tbody></table></div>
+      ${d.universities.map((u) => `<tr><td><a href="#uni/${esc(u.uni_code)}/${d.years.find((y) => u.counts[y])}" data-uni="${esc(u.uni_code)}">${esc(u.uni_code)} · ${esc(u.name)}</a></td>${d.years.map((y) => `<td class="num">${u.counts[y] ? fmt(u.counts[y]) : "—"}</td>`).join("")}</tr>`).join("")}</tbody></table></div>
       <h2>${d.missing.length} trường nguồn chưa có điểm</h2><ul class="missing-list">${d.missing.map((u) => `<li>${esc(u.uni_code)} · ${esc(u.name)}</li>`).join("")}</ul></div>`;
   } catch (e) { fail(out, e); }
 }

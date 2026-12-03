@@ -218,6 +218,7 @@ MATCH_HOW = {
     "doi_ma_nguon": "Mã nguồn ghi sai, đổi theo major_map.csv",
 }
 FLAGS = {
+    "quy_doi_suy_luan": "Thang 30 (suy luận)",
     "ok": "Không có cờ",
     "thang_khac_30": "THPT/Học bạ nhưng thang điểm khác 30",
     "diem_thap_bat_thuong": "THPT dưới 12 điểm",
@@ -388,37 +389,49 @@ def percentile(values: dict) -> dict:
 def hot_index() -> dict:
     """Thanh phan 'do hot' cho tu van (cong thuc trong CLAUDE.md va trang Do phu du lieu).
 
-    nganh: percentile muc tang so truong mo nganh (bac nut nganh G1) 2024 -> 2026;
-    xu huong: percentile thay doi diem chuan 2025 -> 2026 cua cung chuong trinh, theo phuong thuc.
+    Ngành so hai năm cách nhau hai năm. Xu hướng so hai năm liền kề của cùng chương trình.
     """
+    c = con()
+    latest = c.execute("SELECT MAX(year) FROM admissions").fetchone()[0]
+    if latest is None:
+        c.close()
+        return {"major": {}, "hot_majors": set(), "trend": {}, "growth": {}}
+    older, previous = latest - 2, latest - 1
     degree = {}
-    for year in (2024, 2026):
+    for year in (older, latest):
         path = NETWORK_DIR / "metrics" / f"g1_uni_major_{year}.csv"
+        if not path.is_file():
+            break
         with path.open(encoding="utf-8-sig", newline="") as f:
             degree[year] = {
                 r["id"].removeprefix("M:"): int(r["degree"])
                 for r in csv.DictReader(f)
                 if r["kind"] == "major"
             }
-    growth = {
-        m: degree[2026].get(m, 0) - degree[2024].get(m, 0)
-        for m in degree[2024].keys() | degree[2026]
-    }
+    growth = (
+        {
+            m: degree[latest].get(m, 0) - degree[older].get(m, 0)
+            for m in degree[older].keys() | degree[latest]
+        }
+        if len(degree) == 2
+        else {}
+    )
     major = percentile(growth)
     top = sorted(major, key=lambda m: (-major[m], m))[: math.ceil(len(major) * 0.1)]
-    c = con()
     scores: dict[tuple, dict] = {}
     for uni, program, method, scale, year, score in c.execute(
         "SELECT uni_code, program_code, method, scale_max, year, MAX(score) FROM admissions "
-        "WHERE year IN (2025, 2026) AND flag = '' AND score IS NOT NULL "
-        "GROUP BY uni_code, program_code, method, scale_max, year"
+        "WHERE year IN (?, ?) AND flag = '' AND score IS NOT NULL "
+        "GROUP BY uni_code, program_code, method, scale_max, year",
+        (previous, latest),
     ):
         scores.setdefault((uni, program, method, scale), {})[year] = score
     by_method: dict[str, dict] = {}
     for k, v in scores.items():
         if len(v) == 2:
-            by_method.setdefault(k[2], {})[k] = v[2026] - v[2025]
+            by_method.setdefault(k[2], {})[k] = v[latest] - v[previous]
     trend = {k: p for group in by_method.values() for k, p in percentile(group).items()}
+    c.close()
     return {"major": major, "hot_majors": set(top), "trend": trend, "growth": growth}
 
 
@@ -606,13 +619,15 @@ def nv_data(year: int | None = None) -> dict:
         )
         if len(years) != 3:
             raise HTTPException(503, "Cần ít nhất 3 năm điểm chuẩn THPT để tính mô hình")
-        rows = c.execute(
+        all_rows = c.execute(
             "SELECT id, uni_code, program_code, program_name, program_type, major_code, "
             "year, score FROM admissions WHERE method='THPT' AND flag='' "
             "AND scale_max=30",
         ).fetchall()
-        rows = [r for r in rows if r["year"] in years]
-        ids = {r["id"] for r in rows}
+        rows = [r for r in all_rows if r["year"] in years]
+        older_years = sorted({r["year"] for r in all_rows if r["year"] < years[0]})[-2:]
+        older_rows = [r for r in all_rows if r["year"] in older_years]
+        ids = {r["id"] for r in (*rows, *older_rows)}
         combos: dict[int, list[str]] = {}
         for aid, cb in c.execute("SELECT admission_id, combo FROM admission_combos ORDER BY rowid"):
             if aid in ids:
@@ -717,6 +732,19 @@ def nv_data(year: int | None = None) -> dict:
                 for cb in p[5]
                 if cb in h and arr(h[cb]) != p[6] and h[cb].get(years[-1]) is not None
             }
+        # Lịch sử hiển thị bổ sung cho các chương trình đang xét ở năm mới nhất.
+        older_scores: dict[str, dict] = {}
+        for r in older_rows:
+            key = r["uni_code"], r["program_code"]
+            score = r["score"]
+            if key not in progs or score is None:
+                continue
+            h = older_scores.setdefault("|".join(key), {})
+            for cb in ("", *combos.get(r["id"], [])):
+                values = h.setdefault(cb, [None] * len(older_years))
+                i = older_years.index(r["year"])
+                if values[i] is None or values[i] < score:
+                    values[i] = score
         paths = seo_paths()
         used = {p[0] for p in progs.values()}
         unis = {
@@ -734,6 +762,8 @@ def nv_data(year: int | None = None) -> dict:
         "years": years,
         "next": years[-1] + 1,
         "model": model,
+        "older_years": older_years,
+        "older_scores": older_scores,
         "p": list(progs.values()),
         "u": unis,
     }
@@ -864,6 +894,8 @@ def university_scores(code: str, year: int):
         if not row["combos"] and r["method"] in ("THPT", "HOCBA"):
             row["combos"] = r["combos"]
         cell = {"score": r["score"], "scale": r["scale_max"], "equiv": r["score_equiv"]}
+        if r["flag"] == "quy_doi_suy_luan":
+            cell["flag"] = r["flag"]
         if r["method"] in row["scores"]:  # nhieu dong cung phuong thuc (VD ket hop nhieu dien)
             row["scores"].setdefault(r["method"] + "_more", []).append(cell)
         else:
@@ -968,7 +1000,7 @@ def advice(
     giam dan; tra trang offset..offset+limit."""
     c = con()
     if year is None:
-        year = c.execute("SELECT MAX(year) FROM admissions WHERE method = ?", (method,)).fetchone()
+        year = c.execute("SELECT MAX(year) FROM admissions").fetchone()
         year = year[0]
     # chi so sanh trong thang diem pho bien nhat cua phuong thuc (KETHOP/CCQT tron nhieu thang)
     sc = c.execute(
@@ -991,7 +1023,7 @@ def advice(
         r["level"] = levels[0] if d > 0 else (levels[1] if d > -unit else levels[2])
     cands.sort(key=lambda r: -r["hot"])  # on dinh: cung do hot giu thu tu diem giam dan
     rows = cands[offset : offset + limit]
-    # xu huong 3 nam cua tung chuong trinh, cung thang diem (+ cung to hop neu co loc)
+    # Lịch sử theo cùng phương thức, thang điểm và tổ hợp khi có bộ lọc.
     hist_sql = (
         "SELECT a.year, MAX(a.score) FROM admissions a WHERE a.uni_code = ? AND a.program_code = ? "
         "AND a.method = ? AND a.scale_max = ? AND a.flag = ''"

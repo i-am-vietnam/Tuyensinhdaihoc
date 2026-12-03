@@ -15,6 +15,7 @@ nganh,7140210,su-pham-tin-hoc-7140210
 nganh,7140211,su-pham-vat-ly-7140211
 nganh,7140212,su-pham-hoa-hoc-7140212
 nganh,7140213,su-pham-sinh-hoc-7140213
+nganh,7140215,su-pham-ky-thuat-nong-nghiep-7140215
 nganh,7140217,su-pham-ngu-van-7140217
 nganh,7140218,su-pham-lich-su-7140218
 nganh,7140219,su-pham-dia-ly-7140219
@@ -49,6 +50,7 @@ nganh,7210302,cong-nghe-dien-anh-truyen-hinh-7210302
 nganh,7210402,thiet-ke-cong-nghiep-7210402
 nganh,7210403,thiet-ke-do-hoa-7210403
 nganh,7210404,thiet-ke-thoi-trang-7210404
+nganh,7210407,do-hoa-cong-nghe-so-7210407
 nganh,7210408,nghe-thuat-so-7210408
 nganh,7210409,thiet-ke-my-thuat-so-7210409
 nganh,7220101,tieng-viet-va-van-hoa-viet-nam-7220101
@@ -104,6 +106,7 @@ nganh,7320106,cong-nghe-truyen-thong-7320106
 nganh,7320107,truyen-thong-quoc-te-7320107
 nganh,7320108,quan-he-cong-chung-7320108
 nganh,7320109,truyen-thong-doanh-nghiep-7320109
+nganh,7320110,quang-cao-7320110
 nganh,7320111,truyen-thong-so-7320111
 nganh,7320201,thong-tin-thu-vien-7320201
 nganh,7320205,quan-ly-thong-tin-7320205
@@ -112,6 +115,7 @@ nganh,7320305,bao-tang-hoc-7320305
 nganh,7320402,kinh-doanh-xuat-ban-pham-7320402
 nganh,7329001,cong-nghe-da-phuong-tien-7329001
 nganh,7340101,quan-tri-kinh-doanh-7340101
+nganh,7340102,quan-tri-luat-7340102
 nganh,7340114,digital-marketing-7340114
 nganh,7340115,marketing-7340115
 nganh,7340116,bat-dong-san-7340116
@@ -120,6 +124,7 @@ nganh,7340121,kinh-doanh-thuong-mai-7340121
 nganh,7340122,thuong-mai-dien-tu-7340122
 nganh,7340123,kinh-doanh-thoi-trang-va-det-may-7340123
 nganh,7340125,phan-tich-du-lieu-kinh-doanh-7340125
+nganh,7340129,quan-tri-kinh-doanh-thuc-pham-7340129
 nganh,7340201,tai-chinh-ngan-hang-7340201
 nganh,7340202,tai-chinh-va-ke-toan-7340202
 nganh,7340204,bao-hiem-7340204
@@ -129,13 +134,16 @@ nganh,7340207,bao-hiem-tai-chinh-7340207
 nganh,7340301,ke-toan-7340301
 nganh,7340302,kiem-toan-7340302
 nganh,7340401,khoa-hoc-quan-ly-7340401
+nganh,7340402,khoa-hoc-du-lieu-phan-tich-kinh-doanh-7340402
 nganh,7340403,quan-ly-cong-7340403
 nganh,7340404,quan-tri-nhan-luc-7340404
 nganh,7340405,he-thong-thong-tin-quan-ly-7340405
 nganh,7340406,quan-tri-van-phong-7340406
 nganh,7340408,quan-he-lao-dong-7340408
 nganh,7340409,quan-ly-du-an-7340409
+nganh,7340410,quan-tri-cong-nghe-truyen-thong-7340410
 nganh,7340412,quan-tri-su-kien-7340412
+nganh,7340415,kinh-doanh-so-7340415
 nganh,7349001,quan-tri-thuong-hieu-7349001
 nganh,7380101,luat-7380101
 nganh,7380102,luat-hien-phap-va-hanh-chinh-7380102
@@ -172,15 +180,18 @@ nganh,7480104,he-thong-thong-tin-7480104
 nganh,7480106,ky-thuat-may-tinh-7480106
 nganh,7480107,tri-tue-nhan-tao-7480107
 nganh,7480108,cong-nghe-ky-thuat-may-tinh-7480108
+nganh,7480109,khoa-hoc-du-lieu-7480109
 nganh,7480112,khoa-hoc-du-lieu-va-tri-tue-nhan-tao-7480112
 nganh,7480118,he-thong-nhung-va-iot-7480118
 nganh,7480200,nhom-nganh-ky-thuat-hau-can-7480200
 nganh,7480201,cong-nghe-thong-tin-7480201
 nganh,7480202,an-toan-thong-tin-7480202
 nganh,7480203,ky-thuat-du-lieu-7480203
+nganh,7480204,khoa-hoc-va-ky-thuat-may-tinh-7480204
 nganh,7480205,tri-tue-nhan-tao-va-khoa-hoc-du-lieu-7480205
 nganh,7480207,tri-tue-nhan-tao-7480207
 nganh,7480208,an-ninh-mang-7480208
+nganh,7489001,cong-nghe-va-doi-moi-sang-tao-7489001
 nganh,7510102,cong-nghe-ky-thuat-cong-trinh-xay-dung-7510102
 nganh,7510103,cong-nghe-ky-thuat-xay-dung-7510103
 nganh,7510104,cong-nghe-ky-thuat-giao-thong-7510104
@@ -192,6 +203,8 @@ nganh,7510205,cong-nghe-ky-thuat-o-to-7510205
 nganh,7510206,cong-nghe-ky-thuat-nhiet-7510206
 nganh,7510208,nang-luong-tai-tao-7510208
 nganh,7510209,robot-va-tri-tue-nhan-tao-7510209
+nganh,7510211,bao-duong-cong-nghiep-7510211
+nganh,7510212,cong-nghe-oto-7510212
 nganh,7510301,cong-nghe-ky-thuat-dien-dien-tu-7510301
 nganh,7510302,cong-nghe-ky-thuat-dien-tu-vien-thong-7510302
 nganh,7510303,cong-nghe-ky-thuat-dieu-khien-va-tu-dong-hoa-7510303
@@ -202,8 +215,11 @@ nganh,7510406,cong-nghe-ky-thuat-moi-truong-7510406
 nganh,7510407,cong-nghe-ky-thuat-hat-nhan-7510407
 nganh,7510601,quan-ly-cong-nghiep-7510601
 nganh,7510602,quan-ly-nang-luong-7510602
+nganh,7510604,kinh-te-cong-nghiep-7510604
 nganh,7510605,logistics-va-quan-ly-chuoi-cung-ung-7510605
+nganh,7510606,logistics-quoc-te-7510606
 nganh,7519002,cong-nghe-nong-nghiep-7519002
+nganh,7519003,cong-nghe-ky-thuat-khuon-mau-7519003
 nganh,7519007,cong-nghe-ky-thuat-nang-luong-tai-tao-7519007
 nganh,7520101,co-ky-thuat-7520101
 nganh,7520103,ky-thuat-co-khi-7520103
@@ -273,6 +289,7 @@ nganh,7620106,chan-nuoi-thu-y-7620106
 nganh,7620109,nong-hoc-7620109
 nganh,7620110,khoa-hoc-cay-trong-7620110
 nganh,7620112,bao-ve-thuc-vat-7620112
+nganh,7620113,cong-nghe-rau-hoa-qua-va-canh-quan-7620113
 nganh,7620114,kinh-doanh-nong-nghiep-7620114
 nganh,7620115,kinh-te-nong-nghiep-7620115
 nganh,7620116,phat-trien-nong-thon-7620116
@@ -296,6 +313,7 @@ nganh,7720203,hoa-duoc-7720203
 nganh,7720301,dieu-duong-7720301
 nganh,7720302,ho-sinh-7720302
 nganh,7720401,dinh-duong-7720401
+nganh,7720497,dinh-duong-va-khoa-hoc-thuc-pham-7720497
 nganh,7720501,rang-ham-mat-7720501
 nganh,7720502,ky-thuat-phuc-hinh-rang-7720502
 nganh,7720601,ky-thuat-xet-nghiem-y-hoc-7720601
@@ -310,6 +328,7 @@ nganh,7760101,cong-tac-xa-hoi-7760101
 nganh,7760103,ho-tro-giao-duc-nguoi-khuyet-tat-7760103
 nganh,7810101,du-lich-7810101
 nganh,7810103,quan-tri-dich-vu-du-lich-va-lu-hanh-7810103
+nganh,7810105,du-lich-dia-chat-7810105
 nganh,7810106,du-lich-van-hoa-7810106
 nganh,7810201,quan-tri-khach-san-7810201
 nganh,7810202,quan-tri-nha-hang-va-dich-vu-an-uong-7810202
@@ -402,6 +421,7 @@ truong,DNC,dai-hoc-nam-can-tho-dnc
 truong,DNH,hoc-vien-khoa-hoc-quan-su-he-dan-su-dnh
 truong,DNT,dai-hoc-ngoai-ngu-tin-hoc-tphcm-dnt
 truong,DNU,dai-hoc-dong-nai-dnu
+truong,DNV,dai-hoc-noi-vu-ha-noi-dnv
 truong,DPC,dai-hoc-phan-chau-trinh-dpc
 truong,DPD,dai-hoc-phuong-dong-dpd
 truong,DPQ,dai-hoc-pham-van-dong-dpq
@@ -440,6 +460,7 @@ truong,DVH,dai-hoc-van-hien-dvh
 truong,DVL,dai-hoc-van-lang-dvl
 truong,DVP,dai-hoc-trung-vuong-dvp
 truong,DVT,dai-hoc-tra-vinh-dvt
+truong,DVX,dai-hoc-cong-nghe-van-xuan-dvx
 truong,DYD,dai-hoc-yersin-da-lat-dyd
 truong,DYH,hoc-vien-quan-y-he-dan-su-dyh
 truong,EIU,dai-hoc-quoc-te-mien-dong-eiu

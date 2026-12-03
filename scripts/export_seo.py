@@ -327,6 +327,8 @@ def cells(t: dict, years: list[int]) -> str:
             text = (
                 f'<span title="{len(v)} mức điểm trong năm {y}">{fmt(min(v))}–{fmt(max(v))}</span>'
             )
+        if y in t["inferred_years"]:
+            text += '<span class="eq">thang 30 (suy luận)</span>'
         out.append(f'<td class="num">{text}</td>')
     return "".join(out)
 
@@ -355,6 +357,7 @@ def method_sections(rows, keyf, head: str, row_html, sortf, years, method_names)
                     "years": defaultdict(set),
                     "combos": defaultdict(set),
                     "notes": defaultdict(set),
+                    "inferred_years": set(),
                 },
             )
             if r["year"] > t["r"]["year"]:
@@ -364,6 +367,8 @@ def method_sections(rows, keyf, head: str, row_html, sortf, years, method_names)
                 t["notes"][r["year"]].add(r["note"])
             if r["score"] is not None:
                 t["years"][r["year"]].add(r["score"])
+                if r["flag"] == "quy_doi_suy_luan":
+                    t["inferred_years"].add(r["year"])
         scales = Counter(r["scale_max"] for r in by_m[m] if r["scale_max"])
         main_scale = scales.most_common(1)[0][0] if scales else None
         items = sorted(table.values(), key=lambda t: sortf(t, main_scale))
@@ -528,7 +533,7 @@ def load():
         dict(r)
         for r in c.execute(
             "SELECT id, uni_code, year, method, method_name, program_code, major_code, "
-            "program_name, program_type, combos, score, scale_max, note, source_url FROM admissions "
+            "program_name, program_type, combos, score, scale_max, note, flag, source_url FROM admissions "
             f"WHERE flag NOT IN ({','.join('?' * len(SKIP_FLAGS))}) ORDER BY id",
             SKIP_FLAGS,
         )

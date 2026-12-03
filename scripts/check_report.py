@@ -32,6 +32,19 @@ def main():
         )
 
     with sqlite3.connect(f"file:{ROOT / 'data/eduradar.db'}?mode=ro", uri=True) as db:
+        # Báo cáo đồ án hiện mô tả bộ dữ liệu đã chốt 2024–2026.
+        db.executescript("""
+            CREATE TEMP VIEW admissions AS
+                SELECT * FROM main.admissions WHERE year BETWEEN 2024 AND 2026;
+            CREATE TEMP VIEW universities AS
+                SELECT * FROM main.universities WHERE uni_code IN (SELECT uni_code FROM admissions);
+            CREATE TEMP VIEW majors AS
+                SELECT * FROM main.majors WHERE major_code IN (SELECT major_code FROM admissions);
+            CREATE TEMP VIEW admission_combos AS
+                SELECT * FROM main.admission_combos WHERE admission_id IN (SELECT id FROM admissions);
+            CREATE TEMP VIEW tuition AS
+                SELECT * FROM main.tuition WHERE uni_code IN (SELECT uni_code FROM admissions);
+        """)
 
         def scalar(sql):
             return db.execute(sql).fetchone()[0]
@@ -109,7 +122,7 @@ def main():
             "DB: admissions.match_how",
         )
     with (ROOT / "data/raw/fetch_log.csv").open(encoding="utf-8-sig", newline="") as f:
-        log = list(csv.DictReader(f))
+        log = [row for row in csv.DictReader(f) if 2024 <= int(row["year"]) <= 2026]
     number("Tác vụ tải điểm", len(log), 921, "data/raw/fetch_log.csv: số dòng")
     number("Dòng thô", sum(int(r["rows"]) for r in log), 76726, "fetch_log.csv: SUM(rows)")
     number("Tác vụ rỗng", sum(int(r["rows"]) == 0 for r in log), 88, "fetch_log.csv: rows=0")

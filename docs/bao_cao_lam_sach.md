@@ -1,69 +1,63 @@
 # Báo cáo thu thập và làm sạch dữ liệu điểm chuẩn
 
-Đồ án SNA — EduRadar V2. Số liệu lấy từ `data/raw/fetch_log.csv`, `data/raw/cutoff/`,
-`data/clean/` và `data/clean/quality_report.md` của lần chạy ngày 23/10/2026.
-
-**Tóm tắt:** 921 request tới API công khai của diemthi.tuyensinh247.com (307 trường đại học ×
-3 năm 2024–2026) cho 76.726 dòng thô. Sau làm sạch còn **71.009 dòng** của **292 trường**;
-**97,56%** số dòng được gán mã ngành chuẩn 7 chữ số (472 ngành).
+EduRadar V2 có **100.204 dòng thô, 94.440 dòng sạch** của 294 trường trong 2022–2026.
+SQLite có 498 mã ngành trên cả năm năm, trong đó **455 mã ngành chuẩn** thuộc lát cắt 2024–2026.
+Có **92.269 dòng có mã ngành (97,70%)**.
 
 ## 1. Nguồn dữ liệu và cách thu thập
 
-| Mục | Giá trị |
-| --- | --- |
-| Nguồn | diemthi.tuyensinh247.com — trang tổng hợp điểm chuẩn (không phải cổng của Bộ GD&ĐT hay của trường) |
-| API danh sách trường | `GET /api/school/search` — 1 request, 587 trường; giữ 307 trường đại học (`level = 2`) |
-| API điểm chuẩn | `GET /api/common/cutoff-score?school_id=…&year=…` — trả JSON, mỗi trường × năm 1 request |
-| Số request điểm | 921 = 307 trường × 3 năm (không request nào phải chạy lại) |
-| Thời gian chạy | 1 đợt, 23/10/2026 13:51:00 → 14:20:33 (**29 phút 33 giây**) |
-| Nhịp request | nghỉ 1,5 s + ngẫu nhiên 0–0,5 s; trung vị thực tế 2,0 s/request; mỗi request thử tối đa 3 lần khi lỗi mạng |
-| Trang rỗng (0 dòng) | **88** (2024: 28, 2025: 29, 2026: 31); 15 trường rỗng cả 3 năm nên chỉ còn 292 trường có dữ liệu |
-| Lỗi | **0** lỗi mạng, 0 phản hồi `success = false` |
-| Dòng thô | **76.726** |
+Nguồn là API JSON công khai của diemthi.tuyensinh247.com. Endpoint /api/school/search trả 587 cơ sở.
+Crawler giữ 307 trường đại học (level = 2) và tải điểm theo trường × năm qua
+/api/common/cutoff-score?school_id=…&year=…. Crawler kiểm robots.txt và nghỉ tối thiểu 1,5 giây giữa
+hai request. JSON giữ trường, năm, địa chỉ nguồn và thời gian tải. Nhật ký fetch_log.csv ghi một
+dòng cho mỗi lượt tải trang, gồm lần chạy lại.
 
-Công cụ là `crawler/fetch.py`, chỉ dùng thư viện chuẩn Python. Mỗi phản hồi được lưu nguyên văn
-vào `data/raw/cutoff/<năm>/<mã trường>.json`, kèm thời điểm tải (`fetched_at`) và địa chỉ trang
-nguồn (`source_url`). Mỗi request được ghi một dòng nhật ký (thời gian, trường, năm, số dòng, lỗi)
-vào `data/raw/fetch_log.csv`. File đã tải sẽ được bỏ qua khi chạy lại, nên crawl có thể tiếp tục
-nếu bị ngắt giữa chừng.
+| Năm | Trang JSON | Trang rỗng | Lượt lỗi | Dòng thô | Dòng sạch | Có mã ngành |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| 2022 | 307 | 38 | 4 | 10.470 | 10.450 | 10.339 (98,94%) |
+| 2023 | 307 | 37 | 3 | 13.008 | 12.979 | 12.818 (98,76%) |
+| 2024 | 307 | 28 | 0 | 18.757 | 18.590 | 18.221 (98,02%) |
+| 2025 | 307 | 29 | 0 | 25.758 | 24.234 | 23.592 (97,35%) |
+| 2026 | 307 | 31 | 0 | 32.211 | 28.187 | 27.299 (96,85%) |
+| Tổng | 1.535 | 163 | 7 | 100.204 | 94.440 | 92.269 (97,70%) |
+
+Nhóm 2024–2026 được thu ngày 23/10/2026. Nhóm 2022–2023 được thu ngày 03/12/2026, có bảy lượt
+tải lỗi được chạy lại thành công. Mỗi trang JSON được đếm một lần theo lần tải cuối. Có 13 trường
+không có dòng trong cả năm năm. Các nhãn xét tuyển kết hợp, xét thẳng, chứng chỉ quốc tế và V-SAT
+không xuất hiện ở hai năm cũ trong nguồn này.
 
 ## 2. Các bước làm sạch và chuẩn hoá
 
-Toàn bộ nằm trong `pipeline/clean.py` (`python -m pipeline.clean`); dữ liệu gốc không bị sửa.
+| Bước | Xử lý | Số dòng còn lại |
+| --- | --- | ---: |
+| Đọc JSON | Gộp 1.535 trang và gắn mã trường, năm, thời gian và URL nguồn | 100.204 |
+| Lọc điểm | Bỏ 101 dòng không có điểm hợp lệ hoặc điểm ≤ 0 | 100.103 |
+| Chuẩn hóa văn bản và mã | Chuẩn Unicode và khoảng trắng, tách tổ hợp, chuẩn hóa hậu tố x/y sau chữ số cho BKA năm 2022 | 100.103 |
+| Ghép điểm gốc và điểm quy đổi | Gộp 4.961 dòng vào cột score_equiv | 95.142 |
+| Gán thang điểm và cờ | Giữ các dòng có cờ để tra cứu | 95.142 |
+| Loại trùng hoàn toàn | Bỏ 702 dòng cùng khóa và điểm. Giữ 639 dòng trùng khóa khác điểm | 94.440 |
+| Phân loại chương trình và map ngành | Nhận diện loại chương trình và gán mã cho 92.269 dòng | 94.440 |
 
-| # | Bước | Cách làm | Số dòng ảnh hưởng | Còn lại |
-| ---: | --- | --- | ---: | ---: |
-| 1 | Đọc dữ liệu thô | gộp 921 file JSON, gắn mã trường, năm, `source_url`, `crawled_at` | — | 76.726 |
-| 2 | Điểm | ép kiểu số; bỏ dòng không có điểm hoặc điểm ≤ 0 | −69 | 76.657 |
-| 3 | Văn bản | chuẩn Unicode NFC, bỏ ký tự lỗi `U+FFFD` (74 tên), bỏ tiền tố "(1)", "(2)"… ở đầu tên (273 tên), bỏ dấu cách trong mã chương trình (655 mã), gộp khoảng trắng; bỏ dòng không có tên ngành | 0 dòng bị bỏ | 76.657 |
-| 4 | Phương thức | `mark_type` của nguồn → 10 mã chuẩn (THPT, HOCBA, DGNL_HCM, DGNL_HN, DGTD, DGNL_SPT, KETHOP, CCQT, UTXT, KHAC); 3.192 dòng có `mark_type` 13–17 chưa rõ nghĩa được xếp vào KHAC | 3.192 xếp vào KHAC | 76.657 |
-| 5 | Tổ hợp | tách cột `block` theo mẫu `[A-Z]\d{2}` (VD "A00; A01") thành danh sách tổ hợp | 54.452 dòng thô có `block` | 76.657 |
-| 6 | Gộp điểm gốc + điểm quy đổi | nguồn trả 2 dòng cho cùng một ngành khi có điểm quy đổi (`is_converted_score = 1` là điểm gốc, mọi giá trị khác coi là quy đổi); dòng quy đổi được gộp vào dòng gốc (cột `score_equiv`) | −4.961 | 71.696 |
-| 7 | Thang điểm và cờ | gán thang theo phương thức; nếu điểm vượt thang mặc định hoặc phương thức không có thang thì suy ra thang nhỏ nhất trong {30, 40, 100, 150, 1200, 1600} chứa được điểm (xem mục 6). Gắn cờ `thang_khac_30` (1.113), `diem_thap_bat_thuong` (THPT < 12: 3), `outlier` (> 1600: 2) | 0 dòng bị bỏ, 1.118 dòng có cờ | 71.696 |
-| 8 | Trùng lặp | bỏ dòng trùng hoàn toàn (cùng khoá và cùng điểm) | −687 | **71.009** |
-| 8b | Trùng khoá khác điểm | giữ cả hai, ghi ra `data/interim/conflicts.csv` để xem tay | 631 dòng giữ lại | 71.009 |
-| 9 | Loại chương trình | nhận diện từ tên + mã: CHUAN 62.616, TIENG_ANH 3.111, LIEN_KET 1.510, TIEN_TIEN 1.290, CLC 1.287, PHAN_HIEU 1.079, TAI_NANG 116 | 8.393 dòng không phải CHUAN | 71.009 |
-| 10 | Mã ngành chuẩn | xem mục 4 | 69.274 dòng có mã | 71.009 |
+Quy tắc riêng cho 2022–2023 gán thang 30 kèm cờ quy_doi_suy_luan cho V-ACT, HSA và TSA có
+điểm dương ≤30. Học bạ có điểm dương ≤10 được gán thang 10 và mang cờ thang_khac_30.
+Dòng XDA thi THPT 193 điểm được gắn outlier. Số dòng trùng khóa khác điểm theo năm lần lượt là
+0, 8, 65, 106 và 460. Chi tiết nằm trong data/interim/conflicts.csv và data/clean/quality_report.md.
+Đối chiếu SQLite theo từng dòng xác nhận 71.011 dòng của 2024–2026 khớp mốc trước mở rộng.
 
-Bảng sạch cuối cùng: **71.009 dòng** (2024: 18.590; 2025: 24.232; 2026: 28.187), 292 trường,
-337 tổ hợp, 4.940 dòng có điểm quy đổi. Đầu ra gồm `data/clean/admissions.csv`,
-`universities.csv`, `majors.csv`, `admission_combos.csv` (260.234 cặp dòng–tổ hợp) và
-SQLite `data/eduradar.db`.
+### Số dòng theo năm × phương thức
 
-Số dòng theo năm × phương thức (từ `quality_report.md`):
-
-| Phương thức | 2024 | 2025 | 2026 |
-| --- | ---: | ---: | ---: |
-| THPT — điểm thi THPT | 5.988 | 7.908 | 6.763 |
-| HOCBA — học bạ | 5.539 | 5.227 | 4.518 |
-| DGNL_HCM — ĐGNL ĐHQG-HCM | 2.422 | 2.672 | 3.000 |
-| DGNL_HN — ĐGNL ĐHQG-HN (HSA) | 1.035 | 1.594 | 2.008 |
-| DGTD — Đánh giá tư duy (TSA) | 712 | 1.021 | 1.306 |
-| DGNL_SPT — ĐGNL ĐHSP HN | 231 | 803 | 903 |
-| KETHOP — xét tuyển kết hợp | 1.124 | 1.887 | 7.053 |
-| CCQT — chứng chỉ quốc tế | 512 | 984 | 700 |
-| UTXT — ưu tiên / xét thẳng | 670 | 655 | 284 |
-| KHAC — khác | 357 | 1.481 | 1.652 |
+| method | 2022 | 2023 | 2024 | 2025 | 2026 |
+| --- | --- | --- | --- | --- | --- |
+| CCQT | 0 | 0 | 512 | 984 | 700 |
+| DGNL_HCM | 1,517 | 2,069 | 2,422 | 2,672 | 3,000 |
+| DGNL_HN | 499 | 683 | 1,035 | 1,594 | 2,008 |
+| DGNL_SPT | 0 | 73 | 231 | 803 | 903 |
+| DGTD | 227 | 476 | 712 | 1,021 | 1,306 |
+| HOCBA | 2,909 | 4,202 | 5,539 | 5,227 | 4,518 |
+| KETHOP | 0 | 0 | 1,124 | 1,887 | 7,053 |
+| KHAC | 22 | 99 | 357 | 1,481 | 1,652 |
+| THPT | 5,276 | 5,377 | 5,988 | 7,910 | 6,763 |
+| UTXT | 0 | 0 | 670 | 655 | 284 |
 
 ## 3. Định nghĩa một record
 
@@ -78,7 +72,7 @@ combos, note)`. Các cột chính:
 | --- | --- |
 | `uni_code`, `year` | mã trường (VD `BKA`), năm tuyển sinh |
 | `method`, `method_name`, `sub_method` | phương thức chuẩn hoá, tên hiển thị, phương thức con do nguồn ghi (VD `10.01`) |
-| `program_code`, `program_name` | mã và tên chương trình **như trường công bố** |
+| `program_code`, `program_name` | mã và tên chương trình sau chuẩn hóa, riêng mã BKA 2022 bỏ hậu tố x/y sau chữ số |
 | `major_code` | mã ngành chuẩn 7 chữ số (rỗng nếu chưa map) |
 | `program_type` | CHUAN / CLC / TIEN_TIEN / LIEN_KET / TIENG_ANH / PHAN_HIEU / TAI_NANG |
 | `combos` | danh sách tổ hợp, ngăn bởi `;` (tách riêng ở `admission_combos`) |
@@ -91,23 +85,27 @@ chương trình (chuẩn, CLC, liên kết…) cùng chung một `major_code`.
 
 ## 4. Gán mã ngành chuẩn
 
-Danh mục ngành được dựng từ chính dữ liệu: mỗi mã 7 chữ số xuất hiện trong mã chương trình được
-gắn với tên phổ biến nhất của nó (ưu tiên chương trình chuẩn). Mỗi dòng thử các cách sau theo thứ
-tự, dừng ở cách đầu tiên khớp. Các cách từ 3 trở đi so trên `name_key`: tên đã bỏ dấu, viết thường,
-bỏ phần trong ngoặc và các từ chung như "chương trình", "CLC", "tiên tiến", nhưng giữ "quốc tế"
-và "tiếng anh".
+Danh mục tham chiếu lấy từ các dòng có mã 7 số và danh mục đã đối chiếu trong
+data/manual/danh_muc_nganh.csv. Dòng 2024–2026 dùng tham chiếu của riêng lát cắt này để giữ cách
+map đã công bố. Dòng 2022–2023 dùng thông tin từ cả năm năm. Các ánh xạ thủ công theo tên hoặc mã
+nguồn nằm trong data/manual/major_map.csv. Đợt bổ sung thêm 13 tên có căn cứ, gán mã cho 32 dòng.
 
-| # | `match_how` | Quy tắc | Số dòng | Tỉ lệ |
-| ---: | --- | --- | ---: | ---: |
-| 1 | `ma_7_so` | mã chương trình bắt đầu bằng 7 chữ số → dùng luôn | 56.417 | 79,45% |
-| 2 | `thu_cong` | tên có trong `data/manual/major_map.csv` (201 tên đã duyệt tay) | 2.055 | 2,89% |
-| 2b | `thu_cong_bo` | file thủ công đánh dấu `-` = bỏ map tự động sai (9 tên) | 55 | 0,08% |
-| 3 | `ten_khop` | `name_key` trùng khớp tên đã có mã; nếu một tên ứng với nhiều mã thì chọn mã xuất hiện nhiều nhất | 9.425 | 13,27% |
-| 4 | `dau_ten_chuan` | `name_key` **bắt đầu bằng** tên ngành chuẩn dài ≥ 2 từ | 1.181 | 1,66% |
-| 5 | `ten_gan_dung` | tên gần giống một tên đã có mã (độ giống `difflib` ≥ 0,9) | 83 | 0,12% |
-| 6 | `chua_ten_chuan` | tên **chứa** cụm tên ngành chuẩn, cụm đó chiếm ≥ 60% số từ cốt lõi | 113 | 0,16% |
-| — | chưa map | không khớp cách nào | 1.680 | 2,37% |
-| | **Có mã ngành** | | **69.274** | **97,56%** |
+Pipeline xét mã nguồn và điều chỉnh thủ công trước, rồi khớp theo tên chính xác, tiền tố,
+tên gần đúng, cụm tên ngành. Bảng dưới lấy từ quality_report.md. Mẫu số là 94.440 dòng.
+
+| Cách map | Số dòng | Tỉ lệ |
+| --- | ---: | ---: |
+| ma_7_so | 76,932 | 81.5% |
+| ten_khop | 11,282 | 11.9% |
+| thu_cong | 2,363 | 2.5% |
+| chua_map | 1,888 | 2.0% |
+| dau_ten_chuan | 1,434 | 1.5% |
+| bo_ma_nguon | 212 | 0.2% |
+| chua_ten_chuan | 127 | 0.1% |
+| ten_gan_dung | 111 | 0.1% |
+| thu_cong_bo | 71 | 0.1% |
+| ten_tu_ma | 15 | 0.0% |
+| doi_ma_nguon | 5 | 0.0% |
 
 Ví dụ thật cho mỗi loại (trường | mã chương trình | tên gốc → mã ngành):
 
@@ -128,14 +126,13 @@ với trang nguồn; chi tiết từng dòng ở [`docs/kiem_tra_20_dong.md`](ki
 
 Kết quả: **__/20** dòng đúng (trường, năm, phương thức, chương trình và điểm khớp với trang nguồn).
 
-Phép kiểm tra này đo độ chính xác của khâu **thu thập và chuẩn hoá điểm**. Việc gán mã ngành tự
-động (các cách 3–6 ở mục 4, chiếm 15,2% số dòng) chưa được đo riêng.
+Phép kiểm tra này đo độ chính xác của khâu **thu thập và chuẩn hoá điểm**. Độ chính xác của việc gán mã ngành tự động chưa được đo riêng.
 
 ## 6. Giới hạn
 
 1. **Thang điểm suy ra từ giá trị.** Nguồn không ghi thang điểm cho từng dòng. Pipeline dùng thang
    mặc định của phương thức (THPT/học bạ 30, HSA 150, TSA 100, ĐGNL HCM 1200). Khi điểm vượt thang
-   đó, hoặc phương thức không có thang (KETHOP, CCQT, UTXT, KHAC — 17.359 dòng), thang được suy ra
+   đó, hoặc phương thức không có thang (KETHOP, CCQT, UTXT, KHAC), thang được suy ra
    là mức nhỏ nhất chứa được điểm. Cách này có thể sai, ví dụ hai dòng trong file kiểm tra:
    - **Dòng 11** — NTS, `KDQS2.1` (ĐHNNQT Logistics và Quản lý chuỗi cung ứng), học bạ 2024,
      **31 điểm → suy ra thang 40**. Cùng chương trình có dòng học bạ 30 và 29 điểm ở thang 30, nên
@@ -144,23 +141,38 @@ Phép kiểm tra này đo độ chính xác của khâu **thu thập và chuẩn
      "Khác" 2026, **225 điểm → suy ra thang 1200** (vì > 150), trong khi rất có thể là thang 300.
      Có 1.242 dòng KHAC bị gán thang 1200 với điểm ≤ 300 — cùng rủi ro này.
 
-   Tổng cộng 1.144 dòng THPT/học bạ/HSA/TSA có điểm vượt thang mặc định; 1.113 dòng trong số đó
-   mang cờ `thang_khac_30`. Khi so sánh điểm giữa các trường, nên lọc theo `scale_max` (trang
-   tư vấn của web chỉ so trong thang phổ biến nhất của mỗi phương thức).
-2. **Tên chưa map ngành.** Còn **175 tên chương trình (1.735 dòng, 2,44%)** chưa có mã, gồm 55 dòng
-   bị bỏ map có chủ đích; danh sách ở `data/interim/major_unmatched.csv`. Phần lớn là chuyên ngành
-   hẹp, chương trình liên kết hoặc nhóm ngành gộp. Các cách map 4–6 là heuristic và có thể sai, VD
-   DAD "Marketing truyền thông (\*)" đang khớp gần đúng vào 7900102 "Marketing và Truyền thông".
+   Cần đọc cùng cột scale_max và flag. Hai năm cũ có 1.565 dòng mang cờ quy_doi_suy_luan,
+   gồm 526 dòng năm 2022 và 1.039 dòng năm 2023.
+2. **Tên chưa map ngành.** Có 2.171 dòng thiếu mã ngành. Báo cáo major_unmatched.csv chứa
+   186 khóa tên còn thiếu ánh xạ. Các dòng bị bỏ map theo chỉ định thủ công được thống kê riêng
+   bằng cờ match_how.
 3. **Danh mục ngành dựng từ dữ liệu, không phải danh mục chính thức của Bộ.** Một số mã không
    chuẩn do trường công bố cũng vào danh mục (VD 7310120 bên cạnh 7340120 cho "Kinh doanh quốc
    tế", 7340002 bên cạnh 7340101 cho "Quản trị kinh doanh"); tên ngành hiển thị là tên phổ biến
    nhất trong dữ liệu.
 4. **Phụ thuộc trang tổng hợp.** Toàn bộ số liệu lấy từ tuyensinh247, không phải thông báo chính
-   thức của trường; sai sót hoặc thiếu sót của nguồn được kế thừa. 88 trang rỗng và 15 trường
-   không có dữ liệu ở cả 3 năm. Ý nghĩa của `mark_type` 13–17 (3.192 dòng) không được nguồn mô tả
+   thức của trường; sai sót hoặc thiếu sót của nguồn được kế thừa. 163 trang rỗng và 13 trường
+   không có dữ liệu trong cả năm năm. Ý nghĩa của `mark_type` 13–17 (3.192 dòng) không được nguồn mô tả
    nên xếp vào "Khác". `source_url` trỏ tới trang tổng hợp của trường, không trỏ tới văn bản gốc.
-   Dữ liệu là ảnh chụp ngày 23/10/2026; nguồn có thể cập nhật sau đó.
+   Nguồn được chụp vào 23/10/2026 và 03/12/2026.
 5. **Lỗi và mâu thuẫn còn lại.** Trong quá trình làm báo cáo đã phát hiện 3 dòng có
    `is_converted_score = 26` (SP2, 2026, Sư phạm Khoa học tự nhiên) bị bỏ âm thầm ở bước gộp;
    lỗi đã được sửa (mọi giá trị khác 1 coi là điểm quy đổi) và các bước trong mục 2 giờ cộng trừ
-   khớp. Còn 631 dòng trùng khoá nhưng khác điểm được giữ nguyên, chưa xử lý.
+   khớp. Có 639 dòng trùng khóa nhưng khác điểm được giữ lại để đối chiếu.
+6. **Tổ hợp trong dữ liệu 2022–2023.** Các mã như `K02`, `R22` và `NL` được giữ trong `combos`.
+   Chỉ những mã có định nghĩa trong danh mục nguồn mới có thông tin thành phần môn. Nội dung tự do
+   như `Ngữ văn (× 2), Lịch sử` còn trong trường `block` của JSON gốc.
+
+   | Năm | Dòng có mã thiếu định nghĩa | Dòng có nội dung nhưng bộ tách không nhận được mã | Tổng dòng thô bị ảnh hưởng |
+   | --- | ---: | ---: | ---: |
+   | 2022 | 2.544 | 71 | 2.615 |
+   | 2023 | 2.433 | 110 | 2.543 |
+
+   Các số trên đếm mỗi dòng thô một lần. Trong 2.544 dòng của năm 2022 có 237 dòng mang mã `NL`.
+   Bảng được tái tạo trong `data/clean/quality_report.md` mỗi lần chạy pipeline.
+
+### Việc còn lại
+
+- Đối chiếu nhãn và thang điểm của các `mark_type` thuộc dữ liệu 2024–2026 đang xếp vào `KHAC`.
+  Nguồn có 2.772 dòng V-SAT (`13`), 114 dòng xét tốt nghiệp THPT (`14`), 230 dòng QDA (`15`),
+  74 dòng SP2E (`16`) và 2 dòng “Khác” (`17`).

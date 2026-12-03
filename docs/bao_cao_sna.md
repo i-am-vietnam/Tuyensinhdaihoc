@@ -1,6 +1,8 @@
 # Báo cáo phân tích mạng: hệ thống trường – ngành tuyển sinh đại học 2024–2026
 
-Đồ án môn Phân tích mạng xã hội — EduRadar V2.
+Đồ án môn Phân tích mạng xã hội — EduRadar V2. Dữ liệu tra cứu 2022–2026 có 94.440 dòng sạch
+và 498 mã ngành, gồm 455 mã ngành chuẩn xuất hiện trong 2024–2026. Mục 10 đối chiếu kết quả
+mạng đã chốt của 2024–2026 với hai năm bổ sung.
 
 Dữ liệu đầu vào là bảng điểm chuẩn đã làm sạch (71.009 dòng, 292 trường, 2024–2026; xem
 [`bao_cao_lam_sach.md`](bao_cao_lam_sach.md)). Chỉ những dòng đã được gán mã ngành chuẩn 7 chữ số
@@ -13,7 +15,8 @@ sinh bởi `python -m sna.build` (mã nguồn `sna/build.py`, NetworkX 3.7). K�
 - `gexf/`: file mở bằng Gephi;
 - `fig/`: hình.
 
-Mọi con số dưới đây lấy trực tiếp từ các file đó.
+Các mục 1–9 trình bày lần phân tích 2024–2026 trước đây. Mục 10 lấy số liệu mạng chính từ
+`summary.csv` hiện hành ở `data/network/` và kết quả hai năm bổ sung từ thư mục riêng.
 
 ## 1. Mô hình hoá
 
@@ -573,3 +576,40 @@ Hai tham số chọn tay được kiểm bằng cách chạy lại toàn bộ `s
 - **Mức thay đổi cộng đồng:** đổi ngưỡng làm phân hoạch Louvain thay đổi nhiều hơn đổi seed (ARI
   0,41–0,68 so với 0,81–0,92), nhưng NMI vẫn ≥ 0,72. Các khối lớn được giữ, chỉ tách nhỏ hoặc gộp
   lại.
+
+## 10. Xu hướng mạng 5 năm (bổ sung)
+
+Bảng này dùng mốc mạng chính 2024–2026 và kết quả chạy riêng cho 2022–2023. Nguồn số liệu:
+`data/network_2022_2023/summary.csv` và `data/network/summary.csv`. Số liệu G1 chỉ THPT
+được tính lại từ SQLite bằng cùng quy tắc dựng G1, giới hạn ở các dòng THPT có mã ngành.
+
+Nguồn 2022–2023 thiếu nhiều nhãn phương thức như xét tuyển kết hợp, xét thẳng, chứng chỉ quốc tế
+và V-SAT. Hàng **G1 chỉ THPT** so sánh công bằng hơn vì dùng cùng một phương thức ở cả năm năm.
+Độ phủ trường và ngành của mỗi năm vẫn phụ thuộc dữ liệu nguồn.
+
+### Quy mô G1
+
+Mỗi ô là số **trường / ngành / cạnh trường–ngành**.
+
+| Phạm vi | 2022 | 2023 | 2024 | 2025 | 2026 |
+| --- | --- | --- | --- | --- | --- |
+| G1 mọi phương thức | 266 / 430 / 3.985 | 267 / 420 / 4.124 | 276 / 413 / 4.429 | 278 / 419 / 4.662 | 276 / 421 / 5.046 |
+| G1 chỉ THPT | 266 / 429 / 3.971 | 266 / 412 / 4.076 | 276 / 407 / 4.384 | 271 / 410 / 4.539 | 238 / 389 / 4.455 |
+
+G1 mọi phương thức có thêm 14, 48, 45, 123 và 591 cạnh so với G1 chỉ THPT, lần lượt từ 2022
+đến 2026. Sau khi giới hạn ở THPT, hai năm cũ vẫn có ít cạnh hơn từng năm 2024–2026.
+Năm 2022 có nhiều ngành nhất theo cả hai cách tính.
+
+### Độ đo toàn mạng
+
+Mỗi ô lần lượt là **mật độ / đường đi trung bình / đường kính / clustering / modularity Louvain**.
+Đường đi và đường kính tính trên thành phần liên thông lớn nhất. Với G4, hai độ đo này tính sau
+khi bỏ hướng cạnh. Mật độ và clustering G4 tính trên mạng có hướng. G1 dùng clustering hai phía Latapy.
+
+| Mạng | 2022 | 2023 | 2024 | 2025 | 2026 |
+| --- | --- | --- | --- | --- | --- |
+| G1 Trường–Ngành | 0,0165 / 3,4006 / 10 / 0,1321 / 0,4056 | 0,0175 / 3,3351 / 8 / 0,1371 / 0,3976 | 0,0187 / 3,3014 / 8 / 0,1291 / 0,4079 | 0,0192 / 3,3171 / 8 / 0,1279 / 0,3929 | 0,0208 / 3,2793 / 7 / 0,1227 / 0,3619 |
+| G2 Trường–Trường | 0,0830 / 3,4682 / 16 / 0,5673 / 0,4714 | 0,0838 / 2,9617 / 8 / 0,5354 / 0,4678 | 0,0836 / 2,7499 / 8 / 0,5582 / 0,4489 | 0,0790 / 3,4301 / 13 / 0,5493 / 0,4939 | 0,0816 / 3,2444 / 12 / 0,5485 / 0,4845 |
+| G3 Ngành–Ngành | 0,0184 / 5,6727 / 14 / 0,5449 / 0,8442 | 0,0198 / 5,4344 / 14 / 0,5618 / 0,8400 | 0,0189 / 5,6952 / 17 / 0,5149 / 0,8358 | 0,0201 / 5,6750 / 14 / 0,5611 / 0,8443 | 0,0204 / 5,6705 / 14 / 0,5122 / 0,8363 |
+| G4 Cạnh tranh | 0,1429 / 1,8969 / 5 / 0,4343 / 0,3620 | 0,1541 / 1,8594 / 4 / 0,4651 / 0,3709 | 0,1578 / 1,8558 / 4 / 0,4700 / 0,3685 | 0,1602 / 1,7984 / 4 / 0,4521 / 0,3642 | 0,1812 / 1,7399 / 4 / 0,4637 / 0,3184 |
+| G1 chỉ THPT | 0,0165 / 3,4068 / 10 / 0,1324 / 0,4602 | 0,0178 / 3,3288 / 8 / 0,1379 / 0,4355 | 0,0188 / 3,2852 / 8 / 0,1281 / 0,4277 | 0,0196 / 3,2715 / 8 / 0,1230 / 0,4197 | 0,0227 / 3,1598 / 7 / 0,1155 / 0,3759 |

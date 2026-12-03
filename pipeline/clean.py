@@ -113,9 +113,12 @@ def infer_scale(score: float, default) -> int | None:
 
 
 def split_combos(block) -> list[str]:
+    text = nfc(block).upper()
+    if text == "NL":
+        return ["NL"]
     parts = re.findall(
         r"\b(?:[A-Z]\s*[0-9O]\s*[A-Z0-9O]|[A-Z]{2}\s*[0-9O]{1,2}|DK)\b",
-        nfc(block).upper(),
+        text,
     )
     return sorted({normalize_combo(p) for p in parts})
 
@@ -239,6 +242,11 @@ def main() -> None:
     # 2. chuan hoa van ban
     df["name"] = df["name"].map(nfc).str.replace(r"^\(\d+\)\s*", "", regex=True)
     df["code"] = df["code"].map(nfc).str.replace(" ", "", regex=False)
+    # BKA 2022 thêm x/y theo phương thức. Bỏ hậu tố để nối lịch sử với mã từ 2023.
+    bka_2022 = (df["uni_code"] == "BKA") & (df["year"] == 2022)
+    df.loc[bka_2022, "code"] = df.loc[bka_2022, "code"].str.replace(
+        r"(?i)(?<=\d)[xy]$", "", regex=True
+    )
     df["note"] = df["introtext"].map(nfc)
     df["sub_method"] = df["sub_mark_type"].map(nfc)
     n0 = len(df)
@@ -276,6 +284,13 @@ def main() -> None:
 
     # 6. thang diem + ngoai mien
     df["scale_max"] = [infer_scale(s, d) for s, d in zip(df["score"], df["default_scale"])]
+    legacy_year = df["year"] <= 2023
+    legacy_eval = (
+        legacy_year & df["method"].isin(["DGNL_HCM", "DGNL_HN", "DGTD"]) & (df["score"] <= 30)
+    )
+    legacy_transcript = legacy_year & (df["method"] == "HOCBA") & (df["score"] <= 10)
+    df.loc[legacy_eval, "scale_max"] = 30
+    df.loc[legacy_transcript, "scale_max"] = 10
     df["flag"] = ""
     df.loc[df["scale_max"].isna(), "flag"] = "outlier"
     df.loc[
@@ -283,6 +298,15 @@ def main() -> None:
         "flag",
     ] = "thang_khac_30"
     df.loc[(df["method"] == "THPT") & (df["score"] < 12), "flag"] = "diem_thap_bat_thuong"
+    df.loc[legacy_eval, "flag"] = "quy_doi_suy_luan"
+    xda_outlier = (
+        (df["year"] == 2023)
+        & (df["uni_code"] == "XDA")
+        & (df["method"] == "THPT")
+        & (df["code"] == "7520201")
+        & (df["score"] == 193)
+    )
+    df.loc[xda_outlier, "flag"] = "outlier"
 
     # 7. loai trung
     dkey = key + ["score"]
@@ -316,91 +340,21 @@ def main() -> None:
         elif target:
             df.at[i, "major_code"], df.at[i, "match_how"] = target, "doi_ma_nguon"
 
-    # danh muc nganh tu chinh du lieu: ma 7 so -> ten pho bien nhat
-    base = df[df["match_how"] == "ma_7_so"]
-    catalog = {}
-    for code, grp in base.groupby("major_code"):
-        plain = grp[grp["program_type"] == "CHUAN"]["name"]
-        src = plain if len(plain) else grp["name"]
-        catalog[code] = Counter(src).most_common(1)[0][0]
-    # moi ten (name_key) -> ma xuat hien nhieu nhat (truoc day lay ma gap dau tien -> map sai)
-    votes = Counter(zip(base["name_key"], base["major_code"]))
-    best: dict[str, tuple[str, int]] = {}
-    for (k, code), n in votes.items():
-        if k and (k not in best or n > best[k][1]):
-            best[k] = (code, n)
-    key_to_code: dict[str, str] = {k: c for k, (c, _) in best.items()}
-    # ten danh muc chuan -> ma; neu nhieu ma trung ten (VD 7340120 va 7310120 deu la
-    # "Kinh doanh quoc te") thi lay ma duoc nhieu dong/truong dung nhat
-    code_rows = base["major_code"].value_counts()
-
-    def dominant(pairs) -> dict[str, str]:
-        out: dict[str, str] = {}
-        for key, code in pairs:
-            if key and (key not in out or code_rows.get(code, 0) > code_rows.get(out[key], 0)):
-                out[key] = code
-        return out
-
-    cat_by_key = dominant((name_key(nm), code) for code, nm in catalog.items())
-    key_to_code.update(cat_by_key)
-
-    keys_list = list(key_to_code)
-
-    # cum tu ten chuan (giu nguyen tu, chi bo dau) - dung khi khong con cach nao khac
-    def lite(x: str) -> str:
-        x = re.sub(r"\([^()]*\)", " ", unaccent(x))
-        return " " + re.sub(r"\s+", " ", re.sub(r"[^a-z0-9 ]", " ", x)).strip() + " "
-
-    cat_phrases = sorted(
-        dominant((lite(nm), code) for code, nm in catalog.items()).items(), key=lambda x: -len(x[0])
-    )
-
-    # ten chuan (>= 2 tu) dung o dau ten chuong trinh, VD "kiem toan ..." -> Kiem toan
-    cat_prefix = sorted(
-        ((ck, code) for ck, code in cat_by_key.items() if len(ck.split()) >= 2),
-        key=lambda x: -len(x[0]),
-    )
-
-    def prefix_hit(k: str) -> str:
-        for ck, code in cat_prefix:
-            if k.startswith(ck + " "):
-                return code
-        return ""
-
-    def contained(name: str) -> str:
-        L = lite(name)
-        core = name_key(name).split()  # tu con lai sau khi bo tu chung chung (CT, CLC...)
-        for ph, code in cat_phrases:
-            n = len(ph.split())
-            if ph in L and (n >= 2 or len(ph.strip()) >= 6) and n / max(len(core), 1) >= 0.6:
-                return code
-        return ""
-
-    cache: dict[str, tuple[str, str]] = {}
-
-    def resolve(k: str) -> tuple[str, str]:
-        if k in cache:
-            return cache[k]
-        if k in manual:
-            r = ("", "thu_cong_bo") if manual[k] == "-" else (manual[k], "thu_cong")
-        elif k in key_to_code:
-            r = (key_to_code[k], "ten_khop")
-        elif hit := prefix_hit(k):
-            r = (hit, "dau_ten_chuan")
-        else:
-            best = difflib.get_close_matches(k, keys_list, n=1, cutoff=0.9)
-            if best:
-                r = (key_to_code[best[0]], "ten_gan_dung")
-            elif hit := contained(key_name.get(k, k)):
-                r = (hit, "chua_ten_chuan")
-            else:
-                r = ("", "")
-        cache[k] = r
-        return r
-
-    key_name = dict(zip(df["name_key"], df["name"]))
+    catalog, resolve = major_resolver(df, manual)
     need = df["major_code"].isna() & (df["match_how"] == "")
-    res = df.loc[need, "name_key"].map(resolve)
+    recent = df["year"] >= 2024
+    if recent.any() and not recent.all():
+        # Giữ bộ tham chiếu của dữ liệu 2024 trở đi khi bổ sung các năm cũ.
+        recent_catalog, resolve_recent = major_resolver(df.loc[recent], manual)
+        catalog.update(recent_catalog)
+        res = pd.concat(
+            [
+                df.loc[need & recent, "name_key"].map(resolve_recent),
+                df.loc[need & ~recent, "name_key"].map(resolve),
+            ]
+        )
+    else:
+        res = df.loc[need, "name_key"].map(resolve)
     df.loc[need, "major_code"] = res.map(lambda t: t[0] or pd.NA)
     df.loc[need, "match_how"] = res.map(lambda t: t[1])
 
@@ -434,7 +388,10 @@ def main() -> None:
     unmatched.to_csv(INTERIM / "major_unmatched.csv", index=False, encoding="utf-8-sig")
 
     # ------------------------------------------------------------ outputs
-    df = df.sort_values(["uni_code", "year", "method", "code"]).reset_index(drop=True)
+    df = df.sort_values(["uni_code", "year", "method", "code"])
+    # Cấp ID cho các dòng 2024 trở đi trước để giữ ID của bộ dữ liệu đã công bố.
+    recent = df["year"] >= 2024
+    df = pd.concat([df.loc[recent], df.loc[~recent]], ignore_index=True)
     df["id"] = range(1, len(df) + 1)
     adm_cols = [
         "id",
@@ -525,8 +482,95 @@ def main() -> None:
     con.close()
     shutil.copyfile(tmp_db, DB)
 
-    write_report(adm, raw, steps, unmatched, conflict)
+    write_report(adm, raw, steps, unmatched, conflict, definitions)
     print(f"Xong: {len(adm):,} dong sach -> {CLEAN.relative_to(ROOT)} va {DB.relative_to(ROOT)}")
+
+
+def major_resolver(df, manual):
+    key_name = dict(zip(df["name_key"], df["name"]))
+    # danh muc nganh tu chinh du lieu: ma 7 so -> ten pho bien nhat
+    base = df[df["match_how"] == "ma_7_so"]
+    catalog = {}
+    for code, grp in base.groupby("major_code"):
+        plain = grp[grp["program_type"] == "CHUAN"]["name"]
+        src = plain if len(plain) else grp["name"]
+        catalog[code] = Counter(src).most_common(1)[0][0]
+    # moi ten (name_key) -> ma xuat hien nhieu nhat (truoc day lay ma gap dau tien -> map sai)
+    votes = Counter(zip(base["name_key"], base["major_code"]))
+    best: dict[str, tuple[str, int]] = {}
+    for (k, code), n in votes.items():
+        if k and (k not in best or n > best[k][1]):
+            best[k] = (code, n)
+    key_to_code: dict[str, str] = {k: c for k, (c, _) in best.items()}
+    # ten danh muc chuan -> ma; neu nhieu ma trung ten (VD 7340120 va 7310120 deu la
+    # "Kinh doanh quoc te") thi lay ma duoc nhieu dong/truong dung nhat
+    code_rows = base["major_code"].value_counts()
+
+    def dominant(pairs) -> dict[str, str]:
+        out: dict[str, str] = {}
+        for key, code in pairs:
+            if key and (key not in out or code_rows.get(code, 0) > code_rows.get(out[key], 0)):
+                out[key] = code
+        return out
+
+    cat_by_key = dominant((name_key(nm), code) for code, nm in catalog.items())
+    key_to_code.update(cat_by_key)
+
+    keys_list = list(key_to_code)
+
+    # cum tu ten chuan (giu nguyen tu, chi bo dau) - dung khi khong con cach nao khac
+    def lite(x: str) -> str:
+        x = re.sub(r"\([^()]*\)", " ", unaccent(x))
+        return " " + re.sub(r"\s+", " ", re.sub(r"[^a-z0-9 ]", " ", x)).strip() + " "
+
+    cat_phrases = sorted(
+        dominant((lite(nm), code) for code, nm in catalog.items()).items(), key=lambda x: -len(x[0])
+    )
+
+    # ten chuan (>= 2 tu) dung o dau ten chuong trinh, VD "kiem toan ..." -> Kiem toan
+    cat_prefix = sorted(
+        ((ck, code) for ck, code in cat_by_key.items() if len(ck.split()) >= 2),
+        key=lambda x: -len(x[0]),
+    )
+
+    def prefix_hit(k: str) -> str:
+        for ck, code in cat_prefix:
+            if k.startswith(ck + " "):
+                return code
+        return ""
+
+    def contained(name: str) -> str:
+        L = lite(name)
+        core = name_key(name).split()  # tu con lai sau khi bo tu chung chung (CT, CLC...)
+        for ph, code in cat_phrases:
+            n = len(ph.split())
+            if ph in L and (n >= 2 or len(ph.strip()) >= 6) and n / max(len(core), 1) >= 0.6:
+                return code
+        return ""
+
+    cache: dict[str, tuple[str, str]] = {}
+
+    def resolve(k: str) -> tuple[str, str]:
+        if k in cache:
+            return cache[k]
+        if k in manual:
+            r = ("", "thu_cong_bo") if manual[k] == "-" else (manual[k], "thu_cong")
+        elif k in key_to_code:
+            r = (key_to_code[k], "ten_khop")
+        elif hit := prefix_hit(k):
+            r = (hit, "dau_ten_chuan")
+        else:
+            best = difflib.get_close_matches(k, keys_list, n=1, cutoff=0.9)
+            if best:
+                r = (key_to_code[best[0]], "ten_gan_dung")
+            elif hit := contained(key_name.get(k, k)):
+                r = (hit, "chua_ten_chuan")
+            else:
+                r = ("", "")
+        cache[k] = r
+        return r
+
+    return catalog, resolve
 
 
 def md_table(df: pd.DataFrame) -> str:
@@ -541,7 +585,7 @@ def md_table(df: pd.DataFrame) -> str:
     return "\n".join([head, sep, *body])
 
 
-def write_report(adm, raw, steps, unmatched, conflict) -> None:
+def write_report(adm, raw, steps, unmatched, conflict, definitions) -> None:
     lines = [
         "# Báo cáo chất lượng dữ liệu",
         "",
@@ -578,6 +622,45 @@ def write_report(adm, raw, steps, unmatched, conflict) -> None:
         "",
     ]
     lines += [f"Dòng trùng khoá khác điểm: {len(conflict)} (`data/interim/conflicts.csv`).", ""]
+    lines += [
+        "## Cờ chất lượng theo năm",
+        "",
+        pd.crosstab(adm["year"], adm["flag"].replace("", "ok"))
+        .rename(index=str)
+        .rename_axis("Năm")
+        .pipe(md_table),
+        "",
+    ]
+    raw_year = raw["year"].fillna(raw["year_file"]).astype(int)
+    old_blocks = raw.loc[raw_year <= 2023, "block"].map(nfc)
+    if len(old_blocks):
+        tokens = {value: split_combos(value) for value in old_blocks.unique()}
+        missing_definition = {
+            value for value, codes in tokens.items() if any(c not in definitions for c in codes)
+        }
+        unparsed = {value for value, codes in tokens.items() if value and not codes}
+        affected = (
+            pd.DataFrame(
+                {
+                    "year": raw_year.loc[old_blocks.index],
+                    "Có mã thiếu định nghĩa": old_blocks.isin(missing_definition),
+                    "Có nội dung nhưng bộ tách không nhận được mã": old_blocks.isin(unparsed),
+                    "Tổng dòng bị ảnh hưởng": old_blocks.isin(missing_definition | unparsed),
+                }
+            )
+            .groupby("year")
+            .sum()
+        )
+        lines += [
+            "## Giới hạn về tổ hợp năm 2022–2023",
+            "",
+            "Đếm trên dòng thô, mỗi dòng tính một lần. Các mã như `K02`, `R22`, `NL` được giữ trong `combos`.",
+            "Nội dung chưa tách được như `Ngữ văn (× 2), Lịch sử` còn trong trường `block` của JSON nguồn.",
+            "Thành phần môn lấy từ danh mục nguồn khi có định nghĩa.",
+            "",
+            md_table(affected.rename(index=str).rename_axis("Năm")),
+            "",
+        ]
     lines += [
         "## Tổng quan",
         "",

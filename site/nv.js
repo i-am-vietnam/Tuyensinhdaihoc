@@ -41,6 +41,8 @@ const KEY = p=>p.u+'|'+p.c;
 const BYKEY = new Map(PROGS.map(p=>[KEY(p),p]));
 const UNI = c=>D.u[c]||[c,c,null,''];
 const YEARS = D.years, NEXT = D.next;
+const OLDER_YEARS = D.older_years || [];
+const HISTORY_YEARS = [...OLDER_YEARS, ...YEARS];
 const TYPE = {TIENG_ANH:'dạy bằng tiếng Anh',CLC:'chất lượng cao',LIEN_KET:'liên kết',TIEN_TIEN:'tiên tiến',PHAN_HIEU:'phân hiệu',TAI_NANG:'tài năng'};
 const unaccent=s=>String(s||'').normalize('NFD').replace(/[̀-ͯ]/g,'').replace(/đ/g,'d').replace(/Đ/g,'D').toLowerCase();
 PROGS.forEach(p=>{const u=UNI(p.u); p.k=unaccent(`${u[0]} ${u[1]} ${p.u} ${p.n} ${p.c} ${p.m}`);});
@@ -164,24 +166,29 @@ function optimize(list){
 function chain(order){ // xác suất được xét tới và trúng ở từng NV (giả định các NV độc lập)
   let reach=1; return order.map(x=>{const p=x.a.ok?x.a.prob:0; const r={reach,land:reach*p}; reach*=1-p; return r;}).concat([{fail:reach}]);
 }
+function displayHistory(x){
+  const older=D.older_scores?.[KEY(x.p)]?.[x.a.own?S.combo:''];
+  return [...(older||OLDER_YEARS.map(()=>null)),...x.a.h];
+}
 function spark(h,f){
   const pts=h.map((v,i)=>v==null?null:[i,v]).filter(Boolean); const all=[...pts.map(x=>x[1]),f.lo,f.hi,S.score??f.pred];
-  const mn=Math.min(...all)-.3, mx=Math.max(...all)+.3, W=104,H=40, X=i=>4+i*(W-12)/3, Y=v=>H-4-(v-mn)/(mx-mn)*(H-8);
+  const end=HISTORY_YEARS.length;
+  const mn=Math.min(...all)-.3, mx=Math.max(...all)+.3, W=104,H=40, X=i=>4+i*(W-12)/end, Y=v=>H-4-(v-mn)/(mx-mn)*(H-8);
   const line=pts.map(([i,v],k)=>`${k?'L':'M'}${X(i).toFixed(1)},${Y(v).toFixed(1)}`).join('');
   const last=pts[pts.length-1];
-  return `<svg class="nv-spark" width="${W}" height="${H}" viewBox="0 0 ${W} ${H}" role="img" aria-label="Điểm chuẩn ${pts.map(([i,v])=>YEARS[i]+': '+fmt(v)).join(', ')}; dự báo ${NEXT}: ${fmt(f.lo,1)} đến ${fmt(f.hi,1)}">
-   <rect x="${X(3)-5}" y="${Y(f.hi)}" width="10" height="${Math.max(2,Y(f.lo)-Y(f.hi))}" rx="3" fill="var(--accent-soft)"/>
-   <line x1="${X(3)-7}" x2="${X(3)+7}" y1="${Y(f.pred)}" y2="${Y(f.pred)}" stroke="var(--accent)" stroke-width="2"/>
+  return `<svg class="nv-spark" width="${W}" height="${H}" viewBox="0 0 ${W} ${H}" role="img" aria-label="Điểm chuẩn ${pts.map(([i,v])=>HISTORY_YEARS[i]+': '+fmt(v)).join(', ')}; dự báo ${NEXT}: ${fmt(f.lo,1)} đến ${fmt(f.hi,1)}">
+   <rect x="${X(end)-5}" y="${Y(f.hi)}" width="10" height="${Math.max(2,Y(f.lo)-Y(f.hi))}" rx="3" fill="var(--accent-soft)"/>
+   <line x1="${X(end)-7}" x2="${X(end)+7}" y1="${Y(f.pred)}" y2="${Y(f.pred)}" stroke="var(--accent)" stroke-width="2"/>
    ${S.score!=null?`<line x1="2" x2="${W-2}" y1="${Y(S.score)}" y2="${Y(S.score)}" stroke="var(--safe)" stroke-dasharray="3 3" stroke-width="1.2"/>`:''}
    <path d="${line}" fill="none" stroke="var(--accent-deep)" stroke-width="1.8"/>${pts.map(([i,v])=>`<circle cx="${X(i)}" cy="${Y(v)}" r="2.6" fill="var(--accent-deep)"/>`).join('')}
-   <path d="M${X(last[0])},${Y(last[1])}L${X(3)},${Y(f.pred)}" stroke="var(--accent)" stroke-dasharray="2 2" fill="none"/></svg>`;
+   <path d="M${X(last[0])},${Y(last[1])}L${X(end)},${Y(f.pred)}" stroke="var(--accent)" stroke-dasharray="2 2" fill="none"/></svg>`;
 }
 function why(x,score){
   const a=x.a; if(!a.ok) return `Chương trình này không xét tổ hợp ${S.combo}. Đổi tổ hợp hoặc bỏ nguyện vọng này.`;
-  const hs=a.h.map((v,i)=>v==null?null:`${YEARS[i]}: ${fmt(v)}`).filter(Boolean).join(' · ');
+  const hs=displayHistory(x).map((v,i)=>v==null?null:`${HISTORY_YEARS[i]}: ${fmt(v)}`).filter(Boolean).join(' · ');
   const vals=a.h.filter(v=>v!=null), sd=vals.length>1?Math.sqrt(vals.reduce((s,v)=>s+(v-vals.reduce((a,b)=>a+b,0)/vals.length)**2,0)/vals.length):null;
   const d=score-a.pred;
-  return `Điểm chuẩn ${hs}${sd!=null?` (độ lệch chuẩn ${fmt(sd)})`:''}${a.own?`, theo riêng tổ hợp ${S.combo}`:''}. Dự báo ${NEXT} khoảng ${fmt(a.pred,1)}; 8/10 khả năng nằm trong ${fmt(a.lo,1)}–${fmt(a.hi,1)} (${a.kind}). Điểm bạn ${d>=0?'cao':'thấp'} hơn dự báo ${fmt(Math.abs(d),1)} điểm.`;
+  return `Điểm chuẩn ${hs}${sd!=null?` (độ lệch chuẩn giai đoạn ${YEARS[0]}–${YEARS.at(-1)}: ${fmt(sd)})`:''}${a.own?`, theo riêng tổ hợp ${S.combo}`:''}. Dự báo ${NEXT} khoảng ${fmt(a.pred,1)}; 8/10 khả năng nằm trong ${fmt(a.lo,1)}–${fmt(a.hi,1)} (${a.kind}). Điểm bạn ${d>=0?'cao':'thấp'} hơn dự báo ${fmt(Math.abs(d),1)} điểm.`;
 }
 function moveText(x,i){
   const d=x.idx-i; if(x.spMoved) return `<span class="nv-mv nv-up">↑ ${d} · sư phạm phải ở NV1–5</span>`;
@@ -227,13 +234,13 @@ function render(){
     <div class="nv-card nv-tile"><span class="nv-k">An toàn</span><span class="nv-v">${cnt.safe}</span><span class="nv-d">từ 90% trở lên</span></div></div>
    <div class="nv-alerts">${al.map(([c,t])=>`<div class="nv-alert nv-${c}">${t}</div>`).join('')}</div>
    <div class="nv-card nv-plan"><h2>Thứ tự đăng ký đề xuất</h2><p>${changed?`Đã sắp xếp lại ${rec.filter((x,i)=>x.idx!==i).length}/${rec.length} nguyện vọng so với thứ tự bạn nhập. Với cùng mức mong muốn, NV khó đứng trước, NV an toàn đứng cuối.`:'Thứ tự bạn nhập đã tối ưu, không cần đổi.'}</p>
-   <div class="nv-legend" style="margin:0 18px 6px"><span>Biểu đồ nhỏ: điểm chuẩn ${YEARS.join("–")}, ô xanh nhạt là khoảng dự báo ${NEXT}, nét đứt xanh lá là điểm của bạn.</span></div>
+   <div class="nv-legend" style="margin:0 18px 6px"><span>Biểu đồ nhỏ: điểm chuẩn ${HISTORY_YEARS[0]}–${YEARS.at(-1)}, ô xanh nhạt là khoảng dự báo ${NEXT}, nét đứt xanh lá là điểm của bạn.</span></div>
    <div class="nv-tbl"><table><thead><tr><th>NV</th><th>Ngành, trường</th><th class="nv-num">Xác suất đỗ</th><th>Điểm chuẩn</th><th class="nv-num">Trúng ở NV này</th></tr></thead><tbody>
    ${rec.map((x,i)=>{const u=UNI(x.p.u); return `<tr>
      <td><span class="nv-nvno">NV${i+1}</span>${moveText(x,i)}</td>
      <td><div class="nv-prog">${esc(x.p.n)}</div><div class="nv-meta">${SHOW_LINKS&&u[3]?`<a href="${esc(u[3])}">${esc(u[1])}</a>`:esc(u[1])} · mã ${esc(x.p.c)}${x.p.t?' · '+esc(TYPE[x.p.t]||x.p.t):''}${u[2]?' · VNUR #'+u[2]:''} · ${'★'.repeat(x.star)}</div></td>
      <td class="nv-num"><div class="nv-prob"><span><span class="nv-tag nv-${x.a.grp}">${GRP[x.a.grp].n}</span> <b>${x.a.ok?pct(x.a.prob):'–'}</b></span><span class="nv-ptrack"><i style="width:${Math.round(x.a.prob*100)}%;background:${GRP[x.a.grp].c}"></i></span></div></td>
-     <td>${x.a.ok?spark(x.a.h,x.a):''}</td>
+     <td>${x.a.ok?spark(displayHistory(x),x.a):''}</td>
      <td class="nv-num">${pct(ch[i].land)}<div class="nv-meta">được xét tới: ${pct(ch[i].reach)}</div></td></tr>
      <tr class="nv-sub"><td></td><td colspan="4"><div class="nv-why">${why(x,score)}${moveReason(x,i,rec)}</div></td></tr>`;}).join('')}
    </tbody></table></div></div>`;
@@ -269,7 +276,7 @@ function rulesBox(){return `<div class="nv-card nv-sec"><h2>Quy tắc xét nguy�
   <li>Quy chế tuyển sinh 2026 (Thông tư 06/2026/TT-BGDĐT): tối đa ${MAXNV} nguyện vọng; ngành sư phạm chỉ xét ở NV1–5. Quy chế ${NEXT} có thể thay đổi, hãy cập nhật khi Bộ công bố.</li>
   <li>Luôn đối chiếu đề án tuyển sinh ${NEXT} của từng trường: chỉ tiêu, tổ hợp và cách quy đổi điểm có thể khác năm trước.</li></ul></div>`;}
 function methodBox(){const m=MD; return `<div class="nv-card nv-sec nv-method"><h2>Cách tính xác suất</h2>
-  <p class="nv-help">Site hiện có điểm chuẩn THPT 3 năm (${YEARS.join(", ")}), chưa đủ 5 năm. Mô hình học từ chính dữ liệu này: với ${m.n3.toLocaleString('vi-VN')} chương trình có đủ 3 năm, dự báo điểm chuẩn ${YEARS[2]} từ ${YEARS[0]}–${YEARS[1]} rồi so với điểm thật.</p>
+  <p class="nv-help">Mô hình dùng ba năm THPT mới nhất (${YEARS.join(", ")}). Với ${m.n3.toLocaleString('vi-VN')} chương trình có đủ dữ liệu, mô hình dự báo điểm chuẩn ${YEARS[2]} từ ${YEARS[0]}–${YEARS[1]} rồi so với điểm thật.</p>
   <ul><li><b>Dự báo:</b> trung bình của điểm chuẩn năm gần nhất và một hồi quy có xu hướng kéo về mức trung bình (ngành điểm rất cao thường giảm nhẹ, ngành điểm thấp thường tăng nhẹ). Sai số tuyệt đối trung bình khi kiểm lại: ${fmt(m.mae2)} điểm, so với ${fmt(m.mae_last)} điểm nếu chỉ lấy điểm năm trước.</li>
   <li><b>Xác suất:</b> không giả định phân phối chuẩn. Hệ thống dùng phân phối sai số dự báo thật, chia 3 nhóm theo mức dao động giữa hai năm gần nhất (${m.n2.map(n=>n.toLocaleString('vi-VN')).join(' / ')} chương trình). Chương trình chỉ có 1 năm dùng phân phối riêng, rộng hơn (${m.n1.toLocaleString('vi-VN')} cặp năm).</li>
   <li><b>Kiểm định:</b> chia đôi dữ liệu, học ở một nửa rồi kiểm ở nửa còn lại; các mức xác suất ${m.calib.map(([p,o])=>`${Math.round(p*100)}% → thực tế ${Math.round(o*100)}%`).join(', ')}.</li>

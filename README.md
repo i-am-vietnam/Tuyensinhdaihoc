@@ -1,7 +1,7 @@
 # EduRadar V2 — Tra cứu điểm chuẩn và phân tích mạng
 
 Đồ án SNA: tra cứu theo trường/ngành, xếp nguyện vọng, tư vấn chọn ngành (RIASEC/MBTI), mạng SNA và độ phủ dữ liệu.
-Dữ liệu điểm chuẩn 2024–2026 (thu thập 23/10/2026, xử lý 09/11/2026); đề án HOCMAI; học phí tra tay; VNUR 2026.
+Dữ liệu điểm chuẩn 2022–2026 gồm **94.440 dòng sạch** của 294 trường. Có 498 mã ngành trên cả năm năm, trong đó **455 mã ngành chuẩn** xuất hiện ở 2024–2026. Nguồn bổ trợ gồm đề án HOCMAI, học phí tra tay và VNUR 2026.
 
 **Web công khai:** <https://diemthidaihoc.com>
 
@@ -44,8 +44,10 @@ lệnh fetch, không cần gọi lại nguồn.
 # 4. Bóc tách dữ kiện đề án
 .venv/Scripts/python.exe -m pipeline.dean
 
-# 5. Dựng mạng và độ đo
+# 5. Dựng mạng và độ đo 2024–2026 cho tab Mạng
 .venv/Scripts/python.exe -m sna.build
+# Phân tích bổ sung 2022–2023, xuất riêng
+.venv/Scripts/python.exe -m sna.build --years 2022 2023 --out data/network_2022_2023
 
 # 6. Xuất web tĩnh giống kết quả FastAPI
 .venv/Scripts/python.exe scripts/export_static.py

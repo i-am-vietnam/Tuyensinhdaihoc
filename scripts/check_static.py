@@ -70,6 +70,8 @@ def check_seo(unis, majors) -> str:
     seo = read("data/seo_pages.json")
     assert set(seo["uni"]) == {u["uni_code"] for u in unis}
     assert set(seo["major"]) <= {m["major_code"] for m in majors}
+    bka = (site / seo["uni"]["BKA"] / "index.html").read_text(encoding="utf-8")
+    assert "thang 30 (suy luận)" in bka
     loc = re.findall(r"<loc>([^<]+)</loc>", (site / "sitemap.xml").read_text(encoding="utf-8"))
     assert len(loc) == len(set(loc)) and all(u.startswith(base) for u in loc)
     sitemap = {u[len(base) :] for u in loc}
@@ -135,6 +137,7 @@ def check_seo(unis, majors) -> str:
 def main_check():
     committed = "--committed" in sys.argv
     metadata = read("data/meta.json")
+    assert metadata["years"] == [2026, 2025, 2024, 2023, 2022]
     if not committed:
         assert metadata == main.meta()
         assert read("data/dean.json") == main.dean_index()
@@ -148,7 +151,15 @@ def main_check():
         )
         assert read("data/network/g2_uni_uni_2026.json") == main.network("g2_uni_uni", 2026)
     coverage = read("data/coverage.json")
-    assert len(coverage["missing"]) == 15
+    assert len(coverage["missing"]) == 13
+    assert (
+        len(coverage["missing"])
+        + sum(
+            all(not school["counts"][str(year)] for year in (2024, 2025, 2026))
+            for school in coverage["universities"]
+        )
+        == 15
+    )
     assert (
         sum(sum(u["counts"].values()) for u in coverage["universities"])
         == metadata["stats"]["rows"]

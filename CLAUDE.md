@@ -1,6 +1,6 @@
 # EduRadar V2 — bối cảnh cho Claude Code
 
-Đồ án môn SNA: web tra cứu điểm chuẩn đại học 2024–2026, tư vấn theo điểm, phân tích mạng xã hội.
+Đồ án môn SNA: web tra cứu điểm chuẩn đại học 2022–2026, tư vấn theo điểm, phân tích mạng xã hội.
 Hạn nộp ~06/11/2026. Ưu tiên: chạy được, đủ yêu cầu đề bài, báo cáo rõ ràng. Trả lời bằng tiếng Việt.
 
 ## Kiến trúc V2 (KHÔNG thêm tầng mới, KHÔNG dùng lại hệ thống v1)
@@ -24,8 +24,9 @@ Hạn nộp ~06/11/2026. Ưu tiên: chạy được, đủ yêu cầu đề bài
 .venv\Scripts\python.exe -m uvicorn webapp.main:app --reload   # http://127.0.0.1:8000
 ```
 
-## Dữ liệu (23/10/2026)
-71.011 dòng sạch, 292 trường, 457 ngành chuẩn, 97% dòng có `major_code` (mã 7 số Bộ GD&ĐT; 08/11/2026).
+## Dữ liệu (03/12/2026)
+94.440 dòng sạch, 294 trường, 498 mã ngành trên 2022–2026. Mốc 2024–2026 có 455 mã ngành chuẩn và 71.011 dòng sạch. Tỉ lệ có major_code của cả bộ là 97,70%.
+Mạng chính và tab Mạng dùng 2024–2026. Kết quả SNA bổ sung 2022–2023 nằm tại data/network_2022_2023/.
 Bảng `admissions`: id, uni_code, year, method (THPT, HOCBA, DGNL_HCM, DGNL_HN, DGTD, DGNL_SPT, KETHOP,
 CCQT, UTXT, KHAC), method_name, sub_method, program_code, major_code, program_name, program_type,
 combos ("A00;A01"), score, scale_max, score_equiv, note, flag, match_how, source_url, crawled_at.
@@ -35,9 +36,9 @@ Bảng khác: universities, majors, admission_combos, tuition.
 Kết quả ≤ điểm + mốc, xếp độ hot giảm dần, trang 50 dòng (`offset`, `limit`).
 hot = 0,5 × điểm trường + 0,3 × điểm ngành + 0,2 × điểm xu hướng (mỗi phần 0–1):
 - điểm trường: hạng VNUR trực tiếp (101 − hạng)/100 (1 → 1,0 … 100 → 0,01); kế thừa đại học mẹ × 0,8; chưa xếp hạng 0.
-- điểm ngành: percentile mức tăng bậc nút ngành G1 (`data/network/metrics/g1_uni_major_{2024,2026}.csv`);
+- điểm ngành: percentile mức tăng bậc nút ngành G1 từ năm mới nhất trừ hai đến năm mới nhất (`data/network/metrics/g1_uni_major_<năm>.csv`);
   10% ngành cao nhất gắn "Ngành hot 2026"; dòng chưa có major_code = 0.
-- điểm xu hướng: percentile (trong cùng phương thức) thay đổi điểm chuẩn 2025 → 2026 của cùng
+- điểm xu hướng: percentile (trong cùng phương thức) thay đổi điểm chuẩn từ năm liền trước đến năm mới nhất của cùng
   (trường, mã chương trình, phương thức, thang); thiếu một năm = 0,5.
 
 ## Đề án và học phí
