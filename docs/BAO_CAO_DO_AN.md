@@ -1,5 +1,5 @@
 ---
-title: "EduRadar: Thu thập, phân tích mạng và ứng dụng tra cứu điểm chuẩn đại học Việt Nam 2024–2026"
+title: "EduRadar: Thu thập, phân tích mạng và ứng dụng tra cứu điểm chuẩn đại học Việt Nam 2022–2026"
 subtitle: "BÁO CÁO ĐỒ ÁN MÔN PHÂN TÍCH MẠNG XÃ HỘI"
 lang: vi-VN
 ---
@@ -16,22 +16,22 @@ lang: vi-VN
 
 # Bảng đối chiếu yêu cầu đề bài
 
-Báo cáo trình bày việc thu thập và chuẩn hoá dữ liệu tuyển sinh, xây dựng mạng quan hệ giữa trường và ngành, áp dụng thuật toán mạng và đưa kết quả vào ứng dụng EduRadar. Dữ liệu được thu thập ngày 23/10/2026 và xử lý (làm sạch, chuẩn hoá mã ngành) lần cuối ngày 09/11/2026, gồm 71.011 dòng điểm chuẩn của 292 trường; bốn mô hình mạng được khảo sát riêng cho từng năm 2024–2026. Mạng biểu diễn quan hệ đào tạo và cạnh tranh theo điểm, không biểu diễn quan hệ bạn bè hoặc hành vi đăng ký nguyện vọng của từng thí sinh.
+EduRadar tra cứu điểm chuẩn 2022–2026 từ 94.440 dòng sạch của 294 trường. Đợt đầu thu thập 2024–2026 vào 23/10/2026. Đợt bổ sung thu thập 2022–2023 vào 03/12/2026. Phân tích mạng chính dùng 2024–2026. Mục 3.5 đối chiếu hai năm cũ và trình bày giới hạn về độ phủ phương thức.
 
-Nguồn: `docs/TONG_KET_DU_LIEU.md`; `data/clean/quality_report.md`; `data/network/summary.csv`.
+Nguồn: `data/eduradar.db`, `data/raw/fetch_log.csv` và `data/clean/quality_report.md`. Nguồn mạng gồm `data/network/summary.csv` và `data/network_2022_2023/summary.csv`.
 
 **Bảng ĐC.1. Đối chiếu các yêu cầu của đề bài.**
 
 | Yêu cầu | Mục báo cáo | Bằng chứng chính |
 | --- | --- | --- |
-| (1) Chọn chủ đề, lấy được dữ liệu | Chương 1 | 292 trường, ba năm; câu hỏi nghiên cứu; Hình 2.1 |
-| (2) Crawl ít nhất 20.000 record; mô tả làm sạch và chuẩn hoá | 2.1–2.6; Phụ lục A–C | 921 request; 76.726 dòng thô → 71.011 dòng sạch; log, DB; Hình 2.1–2.4 |
+| (1) Chọn chủ đề, lấy được dữ liệu | Chương 1 | 294 trường, 2022–2026. Câu hỏi nghiên cứu và Hình 2.1. |
+| (2) Crawl ít nhất 20.000 record; mô tả làm sạch và chuẩn hoá | 2.1–2.6; Phụ lục A–C | 1.535 trang, 100.204 dòng thô và 94.440 dòng sạch. Hình 2.1–2.4. |
 | (3) Tính các độ đo SNA | 3.1–3.4; bảng ĐC.2 dưới đây | `summary.csv` đủ bốn mạng × ba năm (G1–G4 đủ độ đo); `metrics/*.csv` không ô trống; Hình 3.1–3.7 |
 | (3') Chọn thuật toán áp dụng | 4.1–4.6 | Louvain, Girvan–Newman toàn đồ thị, HITS, PageRank, Adamic–Adar; kiểm chứng theo thời gian và độ nhạy |
 | (4) Trực quan và mô phỏng | Chương 5 | NetworkX, Matplotlib, Gephi (ForceAtlas2); phân bố bậc log–log, mạng tương tác; Hình 5.1–5.8 |
 | (5) Ứng dụng minh hoạ | Chương 6 | Web https://diemthidaihoc.com; FastAPI; sáu tab; Hình 6.1–6.9; kịch bản demo |
 
-Nguồn: đối chiếu đề bài với các tệp kết quả nêu trong từng chương.
+Nguồn: `data/eduradar.db`, `data/raw/fetch_log.csv` và `data/clean/quality_report.md`. Số liệu mạng từ `data/network/summary.csv` và `data/network_2022_2023/summary.csv`.
 
 **Bảng ĐC.2. Đối chiếu riêng từng độ đo bắt buộc và bổ sung.**
 
@@ -65,27 +65,17 @@ Mục này trả lời trực tiếp tám câu hỏi về mô hình và dữ li�
 | G3 Ngành–Ngành | Chiếu một phía từ G1, vô hướng, có trọng số | Ngành nào thường được mở cùng nhau |
 | G4 Cạnh tranh | Có hướng Trường → Trường, có trọng số | Trường nào cạnh tranh trực tiếp theo điểm |
 
-**Câu 2. Nút là gì?** G1: trường (292 mã trường trong toàn kỳ; mỗi năm 276–278 trường có dòng đã gán mã ngành) và ngành theo mã 7 số Bộ GD&ĐT (413–421 ngành mỗi năm). G2, G4: trường. G3: ngành. G2, G3, G4 bỏ nút cô lập.
+**Câu 2. Nút là gì?** G1: trường (292 mã trường trong lát cắt SNA chính; mỗi năm 276–278 trường có dòng đã gán mã ngành) và ngành theo mã 7 số Bộ GD&ĐT (413–421 ngành mỗi năm). G2, G4: trường. G3: ngành. G2, G3, G4 bỏ nút cô lập.
 
 **Câu 3. Cạnh là gì?** G1: trường có ít nhất một dòng điểm chuẩn của ngành trong năm (mọi phương thức). G2: hai trường có Jaccard(tập ngành) ≥ 0,25. G3: hai ngành có Jaccard(tập trường mở ngành) ≥ 0,25. G4: A → B khi ở cùng một ngành, điểm THPT thang 30 cao nhất của B cao hơn A trong khoảng (0; 2] điểm (dòng không cờ).
 
 **Câu 4. Trọng số là gì?** G1: số dòng điểm chuẩn của cặp (trường, ngành), tính mọi phương thức, chương trình, tổ hợp. G2, G3: hệ số Jaccard $|A\cap B|/|A\cup B|$. G4: số ngành thỏa điều kiện cạnh. Năm 2026 các mạng có lần lượt 697/5.046, 250/2.540, 370/1.391, 226/9.215 nút/cạnh (Bảng 3.1–3.2).
 
-**Câu 5. Thu thập dữ liệu thế nào?** Chương trình `crawler/fetch.py` (thư viện chuẩn Python) gọi API JSON công khai của diemthi.tuyensinh247.com: `/api/school/search` lấy danh mục 587 cơ sở, chọn 307 trường đại học (`level = 2`); `/api/common/cutoff-score?school_id=&year=` lấy điểm chuẩn mỗi trường × mỗi năm 2024–2026, tổng **921 request**, 0 lỗi, 833 trang có điểm, 292 trường có điểm, **76.726 dòng thô**. Crawler kiểm `robots.txt` trước mỗi request, nghỉ tối thiểu 1,5 giây giữa hai request (cộng ngẫu nhiên 0–0,5 giây), thử lại tối đa 3 lần khi lỗi mạng, lưu JSON gốc vào `data/raw/cutoff/<năm>/<mã>.json` và ghi nhật ký `data/raw/fetch_log.csv`. Thông tin bổ trợ: VNUR 2026, đề án HOCMAI, học phí (mục 2.1).
+**Câu 5. Thu thập dữ liệu thế nào?** Crawler gọi API JSON công khai của Tuyensinh247, một trang cho mỗi trường và năm. Đợt 1 gồm **921 trang** 2024–2026. Đợt 2 gồm **614 trang** 2022–2023. Bảng 2.3 ghi riêng số lượt tải và số dòng từ nhật ký.
 
-**Câu 6. Thời gian lấy dữ liệu?** Điểm chuẩn tải ngày **23/10/2026**, từ 13:51:00 đến 14:20:33 (29 phút 33 giây theo nhật ký), cho ba năm tuyển sinh 2024, 2025, 2026. Dữ liệu được xử lý (làm sạch, chuẩn hoá mã ngành) lần cuối ngày **09/11/2026**; mạng và độ đo tính lại ngày 21/11/2026 trên cùng dữ liệu. Web hiển thị hai mốc “Thu thập dữ liệu: 23/10/2026 · Xử lý/cập nhật: 09/11/2026” lấy từ DB.
+**Câu 6. Thời gian lấy dữ liệu?** Nhật ký ghi hai đợt vào **23/10/2026** và **03/12/2026**. Mốc xử lý trong SQLite là **03/12/2026**.
 
-**Câu 7. Làm sạch thế nào?**
-
-| Bước | Thay đổi | Còn lại |
-| --- | ---: | ---: |
-| Dòng thô từ API | 76.726 | 76.726 |
-| Bỏ dòng không có điểm hoặc điểm ≤ 0 | − 69 | 76.657 |
-| Bỏ dòng không có tên ngành | − 0 | 76.657 |
-| Gộp cặp điểm gốc + điểm quy đổi thành 1 dòng | − 4.961 | 71.696 |
-| Bỏ dòng trùng hoàn toàn | − 685 | **71.011** |
-
-Ngoài ra: chuẩn Unicode, mã tổ hợp, phương thức và thang điểm; gắn cờ chất lượng (1.113 dòng thang khác 30, 3 dòng THPT dưới 12, 2 outlier) thay vì xoá; giữ 631 dòng trùng khoá khác điểm để không tự chọn; gán mã ngành 7 số cho 69.112 dòng (97,33%) qua 7 quy tắc và bảng sửa tay `data/manual/major_map.csv` (Bảng 2.7, 2.9). Nguồn: `data/clean/quality_report.md`.
+**Câu 7. Làm sạch thế nào?** Từ 100.204 dòng thô còn 94.440 dòng sạch sau lọc điểm, ghép điểm gốc với điểm quy đổi và loại trùng. Có 92.269 dòng có mã ngành (97,70%). Xem Bảng 2.7 và Bảng 2.9.
 
 **Câu 8. Đã tính các độ đo nào?**
 
@@ -121,9 +111,9 @@ Các câu hỏi nghiên cứu được trả lời ở Chương 7:
 
 ## 1.3. Phạm vi và sản phẩm
 
-Phạm vi thực nghiệm gồm 292 mã trường có điểm trong ít nhất một năm thuộc giai đoạn 2024–2026. Danh mục nguồn chọn được 307 trường đại học, trong đó 15 trường chưa có dòng điểm. Số trường có điểm theo năm lần lượt là 279, 278 và 276; đây là các tập giao nhau, không cộng thành tổng trường. Có 455 mã ngành 7 số khác nhau trong toàn kỳ; mạng từng năm chỉ dùng các dòng map được mã ngành.
+Phạm vi tra cứu gồm 294 mã trường có điểm trong ít nhất một năm thuộc 2022–2026. Nhật ký có tác vụ của 307 trường, gồm 13 trường chưa có dòng điểm trong cả năm năm. Có 498 mã ngành 7 số trên toàn kỳ, trong đó 455 mã xuất hiện ở 2024–2026. Mạng chính và tab Mạng dùng 2024–2026.
 
-Nguồn: `docs/TONG_KET_DU_LIEU.md`, mục Điểm chuẩn và tổ hợp; `data/eduradar.db`, bảng `admissions`.
+Nguồn: `data/eduradar.db`, `data/raw/fetch_log.csv` và `data/clean/quality_report.md`.
 
 Sản phẩm gồm dữ liệu chuẩn hoá trong SQLite, các tệp độ đo và GEXF, các biểu đồ, báo cáo và ứng dụng EduRadar. Bản công khai tại [https://diemthidaihoc.com](https://diemthidaihoc.com) phục vụ tra cứu bằng dữ liệu tĩnh; bản FastAPI phục vụ trực tiếp từ dữ liệu trên máy. Phạm vi này phản ánh mẫu đã thu thập, không được xem là điều tra toàn bộ hệ thống đại học hay xác suất trúng tuyển.
 
@@ -132,25 +122,26 @@ Sản phẩm gồm dữ liệu chuẩn hoá trong SQLite, các tệp độ đo v
 
 ## 2.1. Nguồn dữ liệu và phạm vi thu thập
 
-Bộ dữ liệu của EduRadar V2 được xây dựng để tra cứu điểm chuẩn các năm 2024–2026, tư vấn theo điểm và tạo mạng phục vụ phân tích SNA. Nguồn chính là API công khai của Tuyensinh247; các thông tin bổ trợ gồm danh mục tổ hợp, xếp hạng VNUR 2026, đề án tuyển sinh HOCMAI, học phí và địa bàn của trường. Đây là tập dữ liệu đã thu thập phục vụ đồ án, không đại diện cho toàn bộ cơ sở giáo dục hoặc mọi thông báo tuyển sinh đang tồn tại trên Internet.
+Bộ dữ liệu của EduRadar V2 được xây dựng để tra cứu điểm chuẩn các năm 2022–2026, tư vấn theo điểm và tạo mạng phục vụ phân tích SNA. Nguồn chính là API công khai của Tuyensinh247; các thông tin bổ trợ gồm danh mục tổ hợp, xếp hạng VNUR 2026, đề án tuyển sinh HOCMAI, học phí và địa bàn của trường. Đây là tập dữ liệu đã thu thập phục vụ đồ án, không đại diện cho toàn bộ cơ sở giáo dục hoặc mọi thông báo tuyển sinh đang tồn tại trên Internet.
 
-Mốc thu thập phải phân biệt với mốc xử lý. Điểm chuẩn được tải ngày **23/10/2026** (`MAX(crawled_at)` trong `admissions`, nhật ký 13:51–14:20). Lần chạy lại pipeline gần nhất trên dữ liệu thô đã có diễn ra ngày **09/11/2026** (`meta.updated_on = 2026-11-09`; `quality_report.md` tạo 09/11/2026 08:09), sau khi bổ sung bảng sửa mã ngành thủ công. Web hiển thị cả hai mốc ở đầu trang. Mốc xử lý không chứng minh các trang học phí, đề án hoặc bảng xếp hạng đều vừa được tải trong ngày đó.
+Nhật ký ghi ngày tải 23/10/2026 cho đợt đầu và 03/12/2026 cho đợt bổ sung. Cột `universities.updated_on` trong SQLite ghi ngày xử lý 03/12/2026. Các nguồn bổ trợ có mốc cập nhật riêng.
 
 **Bảng 2.1. Danh mục nguồn, cách truy cập và khả năng truy nguyên**
 
 | Nhóm dữ liệu và quy mô | URL hoặc vị trí URL nguồn | Cách truy cập và đơn vị thu thập | Ngày thu thập được ghi nhận | Robots.txt và Content-Signal |
 | --- | --- | --- | --- | --- |
-| Danh mục trường: 587 mục; chọn 307 trường đại học | `https://diemthi.tuyensinh247.com/api/school/search` | GET API JSON; lọc `level = 2` | Chưa có nhật ký riêng cho request danh mục trong các nguồn kiểm chứng của chương | Crawler hiện có kiểm tra `https://diemthi.tuyensinh247.com/robots.txt`; chưa ghi nhận bản nội dung robots hoặc Content-Signal tại thời điểm tải |
-| Điểm chuẩn: 76.726 dòng thô → 71.011 dòng sạch | `https://diemthi.tuyensinh247.com/api/common/cutoff-score?school_id=…&year=…`; trang dẫn nguồn, thí dụ `https://diemthi.tuyensinh247.com/diem-chuan/dai-hoc-bach-khoa-ha-noi-BKA.html` | GET API JSON; một trường × một năm là một tác vụ tải | 23/10/2026; nhật ký từ 13:51:00 đến 14:20:33 | Như trên; không suy diễn quyền sử dụng từ việc endpoint truy cập được |
-| Tổ hợp: 298 mã có tên môn; 385 mã dùng trong điểm | `https://diemthi.tuyensinh247.com/api/common/blocks` | GET API JSON; tách mã tổ hợp, giữ các định nghĩa của nguồn | Chưa ghi nhận ngày riêng trong nguồn kiểm chứng | Chưa ghi nhận bản robots/Content-Signal lịch sử |
+| Danh mục trường: 307 trường có tác vụ điểm | `https://diemthi.tuyensinh247.com/api/school/search` | GET API JSON; lọc `level = 2` | Chưa có nhật ký riêng cho request danh mục trong các nguồn kiểm chứng của chương | Crawler hiện có kiểm tra `https://diemthi.tuyensinh247.com/robots.txt`; chưa ghi nhận bản nội dung robots hoặc Content-Signal tại thời điểm tải |
+| Điểm chuẩn 2024–2026, 921 trang, 76.726 dòng thô | `https://diemthi.tuyensinh247.com/api/common/cutoff-score?school_id=…&year=…` | GET API JSON theo trường và năm | 23/10/2026, 13:51:00–14:20:33 | Crawler kiểm tra robots.txt |
+| Điểm chuẩn 2022–2023, 614 trang, 23.478 dòng thô | `https://diemthi.tuyensinh247.com/api/common/cutoff-score?school_id=…&year=…` | GET API JSON theo trường và năm | 03/12/2026, 17:16:14–17:46:33 | Crawler kiểm tra robots.txt |
+| Tổ hợp: 298 mã có tên môn; 400 mã dùng trong điểm | `https://diemthi.tuyensinh247.com/api/common/blocks` | GET API JSON; tách mã tổ hợp, giữ các định nghĩa của nguồn | Chưa ghi nhận ngày riêng trong nguồn kiểm chứng | Chưa ghi nhận bản robots/Content-Signal lịch sử |
 | VNUR 2026: 149 mã trường gồm 95 trực tiếp, 54 kế thừa | Các URL `universities.vnur_url`, thí dụ `https://vnur.vn/dai-hoc-bach-khoa-ha-noi/` và `https://vnur.vn/dai-hoc-quoc-gia-ha-noi-3/` | Tra cứu và ánh xạ thủ công qua `vnur_2026.csv`, `vnur_map.csv`; giữ hạng, tên đơn vị và quan hệ kế thừa | Năm bảng xếp hạng là 2026; chưa ghi nhận ngày tải riêng | Chưa ghi nhận trong bộ bằng chứng của chương |
-| HOCMAI: 271 bài nguồn, ghép vào 267 trường | URL bài gốc được giữ trong trường `source_url` của dữ liệu đề án; tài liệu tổng kết không liệt kê toàn bộ URL bài | Đọc dữ liệu bài viết có nội dung HTML, bóc tách theo heading; quyết định ghép trường ở `dean_map.csv` | Chưa ghi nhận ngày tải riêng trong các nguồn kiểm chứng của chương | Chưa ghi nhận bản robots/Content-Signal; không đồng nhất khả năng đọc bài với cấp phép tái sử dụng |
+| Đề án HOCMAI | URL bài gốc được giữ trong trường `source_url` của dữ liệu đề án; tài liệu tổng kết không liệt kê toàn bộ URL bài | Đọc dữ liệu bài viết có nội dung HTML, bóc tách theo heading; quyết định ghép trường ở `dean_map.csv` | Chưa ghi nhận ngày tải riêng trong các nguồn kiểm chứng của chương | Chưa ghi nhận bản robots/Content-Signal; không đồng nhất khả năng đọc bài với cấp phép tái sử dụng |
 | Học phí bộ đầu: 203 trường có mức | `tuition.source_url` trong SQLite; thí dụ [Đại học Đông Á](https://donga.edu.vn/tuyensinh/ts-chi-tiet/dai-hoc-dong-a-cong-bo-hoc-phi-nam-2026-bac-dai-hoc-chinh-quy-44617), [Báo Nhân Dân](https://nhandan.vn/hoc-phi-dai-hoc-tang-theo-lo-trinh-tu-chu-post978685.html), [Tuyensinhso](https://tuyensinhso.vn/chua-phan-loai/hien-co-gan-120-truong-dai-hoc-cong-bo-hoc-phi-nam-2026-c430564.html) | Tổng hợp thủ công từ website chính thức, báo chí, trang tổng hợp; lưu khoảng học phí và loại bằng chứng | Chưa có mốc tải thống nhất; năm học được giữ riêng theo từng mục | Chưa ghi nhận bản robots/Content-Signal của từng URL |
-| Học phí bổ sung: 89 trường, 82 có mức tiền | Danh sách nguồn theo từng mục trong `data/manual/hoc_phi_bo_sung_89_truong_20261024.md`; tài liệu tổng kết không chép toàn bộ URL | Nhập ghi chú nghiên cứu thủ công; `tuition_import.py` giữ đơn vị của từng khoản | Tên hồ sơ mang mốc 24/10/2026, không dùng thay ngày truy cập từng URL | Chưa ghi nhận trong bộ bằng chứng của chương |
-| Tỉnh/thành: 292 trường sau hợp lớp; 185 trong DB nền | URL trong `universities.province_url`, thí dụ `https://www.is.vnu.edu.vn/`, `https://sao.agu.edu.vn/`, `https://vju.ac.vn/`; kết hợp VNUR, HOCMAI | Đối chiếu địa chỉ trường/phân hiệu; quy về tên tỉnh sau sắp xếp hành chính 2025 | Chưa ghi nhận ngày tải riêng của từng địa chỉ | Chưa ghi nhận trong bộ bằng chứng của chương |
-| Danh mục tỉnh: tập trường thu thập có 30 tỉnh/thành | [Danh mục tỉnh trên Cổng Chính phủ](https://xaydungchinhsach.chinhphu.vn/bang-danh-muc-va-ma-so-cua-34-tinh-thanh-moi-cac-don-vi-hanh-chinh-cap-xa-moi-11925070418263625.htm) | Tài liệu tham chiếu cho chuẩn hóa tên địa bàn | Chưa ghi nhận ngày truy cập; mốc danh mục 2025 | Chưa ghi nhận trong bộ bằng chứng của chương |
+| Học phí bổ sung | Danh sách nguồn theo từng mục trong `data/manual/hoc_phi_bo_sung_89_truong_20261024.md`; tài liệu tổng kết không chép toàn bộ URL | Nhập ghi chú nghiên cứu thủ công; `tuition_import.py` giữ đơn vị của từng khoản | Tên hồ sơ mang mốc 24/10/2026, không dùng thay ngày truy cập từng URL | Chưa ghi nhận trong bộ bằng chứng của chương |
+| Tỉnh/thành: 294 trường trong phạm vi tra cứu, 187 trường có tỉnh trong DB nền | URL trong `universities.province_url`, thí dụ `https://www.is.vnu.edu.vn/`, `https://sao.agu.edu.vn/`, `https://vju.ac.vn/`; kết hợp VNUR, HOCMAI | Đối chiếu địa chỉ trường/phân hiệu; quy về tên tỉnh sau sắp xếp hành chính 2025 | Chưa ghi nhận ngày tải riêng của từng địa chỉ | Chưa ghi nhận trong bộ bằng chứng của chương |
+| Danh mục chuẩn hóa tỉnh/thành | [Danh mục tỉnh trên Cổng Chính phủ](https://xaydungchinhsach.chinhphu.vn/bang-danh-muc-va-ma-so-cua-34-tinh-thanh-moi-cac-don-vi-hanh-chinh-cap-xa-moi-11925070418263625.htm) | Tài liệu tham chiếu cho chuẩn hóa tên địa bàn | Chưa ghi nhận ngày truy cập; mốc danh mục 2025 | Chưa ghi nhận trong bộ bằng chứng của chương |
 
-Nguồn: `docs/TONG_KET_DU_LIEU.md`, `data/raw/fetch_log.csv`, các cột URL trong `data/eduradar.db`; `crawler/fetch.py`, `pipeline/dean.py`, `pipeline/tuition_import.py` chỉ dùng để mô tả cơ chế truy cập và xử lý. Dấu `…` thể hiện tham số thay đổi theo trường/năm, không phải URL của một lần tải cụ thể.
+Nguồn: `data/eduradar.db`, `data/raw/fetch_log.csv` và `data/clean/quality_report.md`. Nguồn bổ trợ có dữ liệu riêng được dẫn ở mục 2.5.5–2.5.6.
 
 Bảng 2.1 liệt kê mọi **nhóm nguồn** tham gia hệ thống. Với các nguồn có URL theo từng trường, báo cáo chỉ đưa ví dụ có thể đối chiếu trong SQLite; danh sách đầy đủ phải lấy từ cột URL hoặc hồ sơ thủ công tương ứng. Trong bộ đầu học phí, SQLite có **58 URL phân biệt** cho 203 mã trường, nên số URL không bằng số trường. Script `scripts/report_data_evidence.py` truy vấn toàn bộ URL học phí, URL VNUR và URL địa chỉ đang có trong DB. Các nguồn kiểm chứng được chốt cho chương này không chứa đầy đủ URL bài HOCMAI hoặc URL của 89 mục học phí bổ sung; do đó chưa thể trình bày một danh sách URL hoàn chỉnh đến từng bài cho hai nhóm này. Đây là giới hạn hồ sơ nguồn, không được thay bằng URL tự suy đoán.
 
@@ -160,17 +151,17 @@ Crawler hiện kiểm tra robots trước khi gọi API và dừng nếu `can_fe
 
 | Lớp dữ liệu | Số lượng và cách hiểu |
 | --- | --- |
-| Danh mục trường API | 587 mục mọi loại hình; chọn 307 trường `level = 2`; 292 trường có ít nhất một dòng điểm, 15 trường chưa có điểm ở cả ba năm |
-| Điểm chuẩn | 76.726 dòng thô; 71.011 dòng sạch; 455 mã ngành được sử dụng; 69.112 dòng có mã ngành |
-| Tổ hợp | 385 mã xuất hiện trong điểm; 264.630 lượt gắn dòng–tổ hợp; danh mục nguồn có tên môn cho 298 mã; giao giữa hai tập là 253 mã |
-| VNUR 2026 | 149/292 trường có hạng: 95 hạng trực tiếp và 54 đơn vị kế thừa; 143 chưa gắn hạng |
-| Đề án HOCMAI | 271 bài nguồn; 268 bài ghép vào 267 mã trường; 3 bài chưa ghép; 1.190 mục phương thức và 8.208 gạch đầu dòng dữ kiện |
+| Danh mục trường API | 307 trường có tác vụ điểm, 294 trường có điểm, 13 trường chưa có điểm |
+| Điểm chuẩn | 100.204 dòng thô, 94.440 dòng sạch, 498 mã ngành, 92.269 dòng có mã ngành |
+| Tổ hợp | 400 mã đang dùng, 329.391 lượt gắn. Trong 298 mã có tên môn, 256 mã xuất hiện trong dữ liệu điểm |
+| VNUR 2026 | 149/294 trường có hạng, gồm 95 hạng trực tiếp và 54 đơn vị kế thừa |
+| Đề án HOCMAI | Dữ liệu đề án ghép theo mã trường, xem mục 2.5.5 |
 | Học phí bộ đầu | 203 trường: 17 nguồn chính thức, 30 báo chí, 156 trang tổng hợp |
-| Học phí bổ sung | 89 trường: 53 nguồn chính thức, 4 văn bản chính thức lưu ở bên thứ ba, 25 nguồn thứ cấp, 7 chưa xác minh được mức tiền |
-| Học phí hợp hai bộ | Hai bộ không trùng mã trường; 285/292 trường có mức tiền tham khảo; 7 trường chỉ có thông báo chưa xác minh |
-| Địa bàn | Theo lớp hợp cuối trong tổng kết: 292/292 trường, 30 tỉnh/thành; nguồn gồm 90 địa chỉ chính thức, 95 VNUR, 107 HOCMAI. DB nền mới lưu tỉnh rõ cho 185 trường; phân biệt này được giải thích ở mục 2.6 |
+| Học phí bổ sung | Hồ sơ mức tiền, năm học, đơn vị và loại nguồn, xem mục 2.5.6 |
+| Học phí hợp hai bộ | Hợp nguồn học phí theo mã trường và giữ mốc thời gian của từng nguồn. Tập dữ liệu điểm hiện gồm 294 trường |
+| Địa bàn | SQLite có tỉnh cụ thể cho 187/294 trường. Ứng dụng bổ sung từ đề án HOCMAI |
 
-Nguồn: `docs/TONG_KET_DU_LIEU.md`, `data/clean/quality_report.md`; đối chiếu số điểm, mã ngành, tổ hợp và hạng với `data/eduradar.db` (bản xử lý 09/11/2026).
+Nguồn: `data/eduradar.db`, `data/raw/fetch_log.csv` và `data/clean/quality_report.md`.
 
 ## 2.2. Kiến trúc và quy trình crawler
 
@@ -182,7 +173,7 @@ Hình 2.1. Luồng thu thập, làm sạch và sử dụng dữ liệu EduRadar 
 
 Nguồn: tổng hợp từ cấu trúc xử lý của dự án.
 
-`crawler/fetch.py` sử dụng thư viện chuẩn Python: `urllib.request` gửi HTTP, `urllib.parse` tạo query string, `json` đọc phản hồi, `csv` ghi nhật ký và `urllib.robotparser` kiểm tra robots. Danh mục trường được lấy một lần hoặc đọc lại từ cache. Mỗi trường đại học được tạo ba tác vụ với tham số `school_id` của nguồn và `year ∈ {2024, 2025, 2026}`. Đoạn mã rút gọn sau phản ánh cách gọi endpoint, không được chạy lại khi lập báo cáo:
+`crawler/fetch.py` sử dụng thư viện chuẩn Python: `urllib.request` gửi HTTP, `urllib.parse` tạo query string, `json` đọc phản hồi, `csv` ghi nhật ký và `urllib.robotparser` kiểm tra robots. Danh mục trường được lấy một lần hoặc đọc lại từ cache. Mỗi trường có một tác vụ điểm cho từng năm thuộc phạm vi của đợt tải. Đoạn mã rút gọn sau phản ánh cách gọi endpoint, không được chạy lại khi lập báo cáo:
 
 ```python
 data = get_json(
@@ -195,26 +186,20 @@ out = RAW / "cutoff" / str(year) / f"{school['code']}.json"
 
 Phản hồi được giữ cùng đối tượng trường, năm, `fetched_at`, `source_url` và `response`. Địa chỉ `source_url` trỏ tới trang điểm chuẩn của trường trên Tuyensinh247; nó không phải đường dẫn tới quyết định tuyển sinh chính thức. Mỗi tác vụ ghi một dòng vào `fetch_log.csv` với các cột `time`, `school_id`, `code`, `year`, `rows`, `error`. Nhật ký được flush sau mỗi tác vụ để giảm nguy cơ mất dấu khi bị ngắt.
 
-**Bảng 2.3. Kết quả đợt tải điểm chuẩn từ nhật ký**
+**Bảng 2.3. Kết quả hai đợt tải điểm chuẩn**
 
-| Chỉ tiêu | Giá trị |
-| --- | ---: |
-| Tác vụ trường × năm | 307 × 3 = 921 |
-| Dòng nhật ký / khóa trường–năm phân biệt | 921 / 921 |
-| Bắt đầu / kết thúc nhật ký | 23/10/2026 13:51:00 / 14:20:33 |
-| Khoảng thời gian giữa hai mốc nhật ký | 1.773 giây = 29 phút 33 giây |
-| Trung vị khoảng cách giữa các mốc ghi log | 2 giây |
-| Tác vụ rỗng | 88: năm 2024 có 28; 2025 có 29; 2026 có 31 |
-| Dòng có thông báo lỗi | 0 |
-| Tổng số dòng trả về | 76.726 |
+| Đợt | Năm tuyển sinh | Ngày tải | Khung giờ | Trang | Lượt | Lỗi | Rỗng | Dòng thô |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| Đợt 1 | 2024–2026 | 23/10/2026 | 13:51:00–14:20:33 | 921 | 921 | 0 | 88 | 76.726 |
+| Đợt 2 | 2022–2023 | 03/12/2026 | 17:16:14–17:46:33 | 614 | 621 | 7 | 75 | 23.478 |
 
-Nguồn: tổng hợp trực tiếp `data/raw/fetch_log.csv`; script tái lập `scripts/report_data_evidence.py`.
+Nguồn: `data/raw/fetch_log.csv`. Trang đếm theo khóa trường–năm phân biệt. Lượt và lỗi đếm theo dòng nhật ký. Trang rỗng và dòng thô lấy theo lần tải cuối.
 
-Số 921 chỉ đếm các tác vụ **điểm chuẩn** trong log; không bao gồm request danh mục trường, danh mục tổ hợp hoặc robots. Không có khóa trường–năm lặp trong log này. Kết quả cho thấy không có lỗi được ghi ở cấp tác vụ, nhưng log không lưu từng lần thử HTTP, vì vậy không dùng nó để khẳng định chắc chắn rằng chưa từng có retry nội bộ.
+Bảng 2.3 thống kê tác vụ điểm chuẩn. Các request danh mục và robots được thực hiện riêng. Bảy lượt có lỗi trong đợt bổ sung đều được tải lại thành công. Nhật ký ghi kết quả theo tác vụ.
 
-Crawler hiện đặt khoảng nghỉ tối thiểu `DELAY = max(1.5, args.delay)` trước request mạng, đồng thời nghỉ `args.delay + random.uniform(0, 0.5)` giữa các tác vụ điểm. Khi lỗi kết nối, timeout hoặc JSON không hợp lệ, `get_json` thử tối đa ba lần, tăng thời gian chờ theo `5 × attempt` giây. Thời điểm log chỉ chính xác đến giây; một số hai mốc liên tiếp chênh một giây không phải bằng chứng rằng thời gian nghỉ thực dưới 1,5 giây. Ngược lại, trung vị hai giây cũng không đủ để kiểm chứng riêng từng khoảng nghỉ. Trong phiên lập báo cáo không chạy crawler, và nguyên tắc vận hành là không crawl khi đang mở web.
+Crawler hiện đặt khoảng nghỉ tối thiểu `DELAY = max(1.5, args.delay)` trước request mạng, đồng thời nghỉ `args.delay + random.uniform(0, 0.5)` giữa các tác vụ điểm. Khi lỗi kết nối, timeout hoặc JSON không hợp lệ, `get_json` thử tối đa ba lần, tăng thời gian chờ theo `5 × attempt` giây. Thời điểm log chỉ chính xác đến giây; một số hai mốc liên tiếp chênh một giây không phải bằng chứng rằng thời gian nghỉ thực dưới 1,5 giây. Trong phiên lập báo cáo không chạy crawler, và nguyên tắc vận hành là không crawl khi đang mở web.
 
-Các file đã tồn tại được bỏ qua khi chạy lại; chỉ dùng `--force` khi chủ động tải lại. Tác vụ thất bại vẫn ghi lỗi rồi chuyển sang tác vụ tiếp theo. Nếu API trả `success = false`, phản hồi vẫn được lưu kèm thông báo trong log; khi cần tải lại các trường hợp đã có file phải dùng `--force` có chọn mã/năm. Trang trả mảng rỗng được xem là thiếu dữ liệu ở nguồn, không tạo bản ghi điểm giả. Đối với lần tải đang dùng, có 88 tác vụ rỗng và không có dòng lỗi; không thực hiện tải lại để lấp các khoảng trống này.
+Các file đã tồn tại được bỏ qua khi chạy lại; chỉ dùng `--force` khi chủ động tải lại. Tác vụ thất bại vẫn ghi lỗi rồi chuyển sang tác vụ tiếp theo. Nếu API trả `success = false`, phản hồi vẫn được lưu kèm thông báo trong log; khi cần tải lại các trường hợp đã có file phải dùng `--force` có chọn mã/năm. Trang trả mảng rỗng được xem là thiếu dữ liệu ở nguồn, không tạo bản ghi điểm giả. Bảng 2.3 ghi số trang rỗng của từng đợt.
 
 ## 2.3. Định nghĩa record và quy mô tập dữ liệu
 
@@ -237,7 +222,7 @@ Khóa nghiệp vụ dùng khi phát hiện trùng là `(uni_code, year, method, 
 
 Nguồn: schema và dữ liệu `admissions` trong `data/eduradar.db`; định nghĩa khóa từ `pipeline/clean.py`.
 
-Hình 2.2 thể hiện sự giảm số dòng: 76.726 → 76.657 sau lọc điểm → 71.696 sau ghép điểm gốc/quy đổi → **71.011** sau loại trùng. Như vậy tập sạch đạt hơn 3,5 lần yêu cầu tối thiểu 20.000 record; chênh lệch với raw là 5.715 dòng, không phải 5.715 lỗi độc lập vì phần lớn là hai biểu diễn của cùng một record được ghép lại.
+Hình 2.2 thể hiện phễu làm sạch gồm 100.204 dòng thô, 100.103 sau lọc điểm và tên, 95.142 sau ghép điểm gốc/quy đổi và 94.440 sau loại trùng.
 
 ![Hình 2.2. Số dòng qua các bước làm sạch](fig/cleaning_funnel.png)
 
@@ -247,24 +232,25 @@ Nguồn: `data/clean/quality_report.md`.
 
 **Bảng 2.5. Số dòng sạch theo năm và phương thức**
 
-| Phương thức | 2024 | 2025 | 2026 | Tổng |
-| --- | ---: | ---: | ---: | ---: |
-| THPT | 5.988 | 7.910 | 6.763 | 20.661 |
-| HOCBA | 5.539 | 5.227 | 4.518 | 15.284 |
-| DGNL_HCM | 2.422 | 2.672 | 3.000 | 8.094 |
-| DGNL_HN | 1.035 | 1.594 | 2.008 | 4.637 |
-| DGTD | 712 | 1.021 | 1.306 | 3.039 |
-| DGNL_SPT | 231 | 803 | 903 | 1.937 |
-| KETHOP | 1.124 | 1.887 | 7.053 | 10.064 |
-| CCQT | 512 | 984 | 700 | 2.196 |
-| UTXT | 670 | 655 | 284 | 1.609 |
-| KHAC | 357 | 1.481 | 1.652 | 3.490 |
-| **Dòng sạch** | **18.590** | **24.234** | **28.187** | **71.011** |
-| Dòng thô từ log | 18.757 | 25.758 | 32.211 | 76.726 |
-| Trường có dữ liệu sạch | 279 | 278 | 276 | 292 trường phân biệt |
-| Mã ngành được dùng | 413 | 419 | 421 | 455 mã phân biệt |
+| Phương thức | 2022 | 2023 | 2024 | 2025 | 2026 | Tổng |
+| --- | --- | --- | --- | --- | --- | --- |
+| THPT | 5.276 | 5.377 | 5.988 | 7.910 | 6.763 | 31.314 |
+| HOCBA | 2.909 | 4.202 | 5.539 | 5.227 | 4.518 | 22.395 |
+| DGNL_HCM | 1.517 | 2.069 | 2.422 | 2.672 | 3.000 | 11.680 |
+| DGNL_HN | 499 | 683 | 1.035 | 1.594 | 2.008 | 5.819 |
+| DGTD | 227 | 476 | 712 | 1.021 | 1.306 | 3.742 |
+| DGNL_SPT | 0 | 73 | 231 | 803 | 903 | 2.010 |
+| KETHOP | 0 | 0 | 1.124 | 1.887 | 7.053 | 10.064 |
+| CCQT | 0 | 0 | 512 | 984 | 700 | 2.196 |
+| UTXT | 0 | 0 | 670 | 655 | 284 | 1.609 |
+| KHAC | 22 | 99 | 357 | 1.481 | 1.652 | 3.611 |
+| Dòng sạch | 10.450 | 12.979 | 18.590 | 24.234 | 28.187 | 94.440 |
+| Dòng thô từ log | 10.470 | 13.008 | 18.757 | 25.758 | 32.211 | 100.204 |
+| Trường có dữ liệu sạch | 269 | 270 | 279 | 278 | 276 | 294 |
+| Mã ngành được dùng | 430 | 420 | 413 | 419 | 421 | 498 |
+| Có mã ngành | 98,94% | 98,76% | 98,02% | 97,35% | 96,85% | 97,70% |
 
-Nguồn: `data/clean/quality_report.md`, `data/raw/fetch_log.csv`, truy vấn nhóm `year`, `method` từ `data/eduradar.db`. Hai hàng cuối là số phần tử phân biệt, không cộng dọc thành tổng ba năm.
+Nguồn: `data/eduradar.db`, `data/raw/fetch_log.csv` và `data/clean/quality_report.md`. Tổng số trường và ngành đếm theo mã phân biệt.
 
 ![Hình 2.3. Phân bố số record theo năm và phương thức](fig/year_method.png)
 
@@ -276,20 +262,20 @@ KETHOP tăng mạnh về số dòng trong năm 2026. Đây là thay đổi về 
 
 **Bảng 2.6. Mười trường có nhiều record sạch nhất**
 
-| Mã | Tên theo danh mục nguồn | 2024 | 2025 | 2026 | Tổng |
-| --- | --- | ---: | ---: | ---: | ---: |
-| DTT | Trường Đại Học Tôn Đức Thắng | 517 | 598 | 1.139 | 2.254 |
-| KHA | Đại Học Kinh Tế Quốc Dân | 460 | 529 | 937 | 1.926 |
-| HHA | Trường Đại Học Hàng Hải Việt Nam | 281 | 868 | 699 | 1.848 |
-| SPK | Trường Đại Học Công nghệ Kỹ thuật TP HCM | 648 | 526 | 243 | 1.417 |
-| DAD | Trường Đại Học Đông Á | 214 | 228 | 883 | 1.325 |
-| SPS | Trường Đại Học Sư Phạm TPHCM | 133 | 524 | 426 | 1.083 |
-| TCT | Đại Học Cần Thơ | 309 | 363 | 381 | 1.053 |
-| PKA | Đại Học Phenikaa | 220 | 320 | 510 | 1.050 |
-| QSX | Trường Đại Học Khoa Học Xã Hội và Nhân Văn TPHCM | 363 | 409 | 162 | 934 |
-| TMU | Trường Đại Học Thương Mại | 264 | 225 | 407 | 896 |
+| Mã | Tên theo danh mục nguồn | 2022 | 2023 | 2024 | 2025 | 2026 | Tổng |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| DTT | Trường Đại Học Tôn Đức Thắng | 258 | 235 | 517 | 598 | 1.139 | 2.747 |
+| KHA | Đại Học Kinh Tế Quốc Dân | 78 | 240 | 460 | 529 | 937 | 2.244 |
+| HHA | Trường Đại Học Hàng Hải Việt Nam | 79 | 79 | 281 | 868 | 699 | 2.006 |
+| SPK | Trường Đại Học Công nghệ Kỹ thuật TP HCM | 228 | 231 | 648 | 526 | 243 | 1.876 |
+| DAD | Trường Đại Học Đông Á | 34 | 268 | 214 | 228 | 883 | 1.627 |
+| TCT | Đại Học Cần Thơ | 185 | 205 | 309 | 363 | 381 | 1.443 |
+| PKA | Đại Học Phenikaa | 143 | 102 | 220 | 320 | 510 | 1.295 |
+| NTT | Trường Đại Học Nguyễn Tất Thành | 196 | 208 | 252 | 286 | 341 | 1.283 |
+| SPS | Trường Đại Học Sư Phạm TPHCM | 70 | 110 | 133 | 524 | 426 | 1.263 |
+| DDT | Đại Học Duy Tân | 186 | 192 | 205 | 290 | 351 | 1.224 |
 
-Nguồn: `admissions` JOIN `universities` theo `uni_code`, GROUP BY mã trường, ORDER BY số dòng giảm dần trong `data/eduradar.db`. Truy vấn toàn bộ 292 trường được lưu trong `scripts/report_data_evidence.py`, khóa kết quả `schools_292`, và trình bày đầy đủ tại Phụ lục A.3.
+Nguồn: `data/eduradar.db`, nhóm theo trường và năm, xếp theo tổng số dòng giảm dần.
 
 ## 2.4. Các bước làm sạch và xử lý vấn đề dữ liệu
 
@@ -297,31 +283,30 @@ Nguồn: `admissions` JOIN `universities` theo `uni_code`, GROUP BY mã trườn
 
 Pipeline đọc toàn bộ phản hồi đã lưu, gắn thông tin trường, năm, URL và thời điểm thu thập. Nếu trường `year` của dòng thiếu, chương trình dùng năm của file rồi ép về số nguyên. Cột `mark` được ép sang kiểu số; giá trị không chuyển được thành số trở thành thiếu. Các bước tiếp theo được thực hiện theo thứ tự cố định trong Bảng 2.7.
 
-**Bảng 2.7. Nhật ký làm sạch của lần chạy 09/11/2026**
+**Bảng 2.7. Nhật ký làm sạch ngày 03/12/2026**
 
-| Bước | Vấn đề và quy tắc | Dòng bị giảm hoặc được ghi nhận | Số dòng còn lại |
-| --- | --- | ---: | ---: |
-| Đọc raw | Hợp nhất phản hồi của 921 tác vụ điểm | 76.726 dòng vào | 76.726 |
-| Lọc điểm | Loại `mark` thiếu, không ép được số hoặc ≤ 0 | −69 | 76.657 |
-| Chuẩn văn bản, lọc tên | NFC, bỏ ký tự thay thế, tiền tố đánh số, gộp khoảng trắng; bỏ tên ngành rỗng | 0 dòng bị loại do tên rỗng | 76.657 |
-| Phương thức và tổ hợp | Chuẩn mã phương thức, tách/chuẩn mã tổ hợp | Không giảm dòng; số ô văn bản bị sửa chưa thống kê riêng trong nguồn hiện hành | 76.657 |
-| Ghép điểm gốc/quy đổi | Ghép theo khóa không gồm ghi chú, đưa điểm quy đổi vào `score_equiv` | −4.961 dòng biểu diễn quy đổi | 71.696 |
-| Thang điểm và cờ | Gán thang theo phương thức hoặc suy từ giá trị; gắn cảnh báo | Không loại dòng ở bước này | 71.696 |
-| Loại trùng hoàn toàn | Trùng khóa nghiệp vụ và cùng `score` thì giữ một | −685 | 71.011 |
-| Phát hiện mâu thuẫn | Cùng khóa nghiệp vụ nhưng khác điểm | 631 dòng được giữ, không phải 631 khóa | 71.011 |
-| Loại chương trình, map ngành | Phân loại chương trình; gán mã ngành và cách gán (Bảng 2.9) | 69.112 dòng có mã, 1.899 dòng chưa có mã | 71.011 |
+| Bước | Dòng giảm hoặc ghi nhận | Dòng còn lại |
+| --- | --- | --- |
+| Đọc dữ liệu thô | 100.204 | 100.204 |
+| Lọc điểm thiếu hoặc ≤ 0 | −101 | 100.103 |
+| Bỏ tên ngành rỗng | −0 | 100.103 |
+| Ghép điểm gốc/quy đổi | −4.961 | 95.142 |
+| Gán thang điểm và cờ | Giữ dòng | 95.142 |
+| Loại trùng hoàn toàn | −702 | 94.440 |
+| Mâu thuẫn điểm | 639 dòng giữ lại | 94.440 |
+| Gán mã ngành | 92.269 có mã, 2.171 thiếu mã | 94.440 |
 
-Nguồn: `data/clean/quality_report.md`; thứ tự và khóa xử lý đối chiếu `pipeline/clean.py`. Báo cáo hiện hành không có thống kê riêng số ô sửa Unicode, tiền tố hoặc khoảng trắng trong mã, nên không dùng các số thống kê của lần chạy cũ.
+Nguồn: `data/eduradar.db`, `data/raw/fetch_log.csv` và `data/clean/quality_report.md`.
 
 ### 2.4.2. Điểm số, văn bản và tổ hợp
 
-Việc bỏ 69 dòng điểm không hợp lệ nhằm bảo đảm `score` dùng được cho tra cứu và tính toán. Trái lại, điểm lớn bất thường hoặc thấp nhưng vẫn là số dương không bị tự sửa hoặc xóa: pipeline giữ giá trị và gắn cờ để người dùng nhận biết. Chẳng hạn DB còn dòng KHA, năm 2024, KETHOP, chương trình `EP15` Khoa học dữ liệu có `score = 2600`, thang không xác định, cờ `outlier`. Báo cáo không tự kết luận giá trị đúng phải là 26,00 vì chưa có bằng chứng từ văn bản gốc.
+Việc bỏ 101 dòng điểm không hợp lệ nhằm bảo đảm `score` dùng được cho tra cứu và tính toán. Trái lại, điểm lớn bất thường hoặc thấp nhưng vẫn là số dương không bị tự sửa hoặc xóa: pipeline giữ giá trị và gắn cờ để người dùng nhận biết. Chẳng hạn DB còn dòng KHA, năm 2024, KETHOP, chương trình `EP15` Khoa học dữ liệu có `score = 2600`, thang không xác định, cờ `outlier`. Báo cáo không tự kết luận giá trị đúng phải là 26,00 vì chưa có bằng chứng từ văn bản gốc.
 
-Văn bản được chuẩn Unicode NFC, xóa ký tự thay thế `U+FFFD`, gộp khoảng trắng và bỏ khoảng trắng đầu/cuối. Tên chương trình được bỏ tiền tố đánh số dạng `(1)`, `(2)` ở đầu; mã chương trình được bỏ dấu cách. Tên gốc sau làm sạch vẫn được lưu ở `program_name`, tách khỏi khóa so khớp `name_key`. Các nguồn hiện hành không lưu cặp trước/sau của từng ô đã sửa; vì vậy không coi một ví dụ giả định là bằng chứng một dòng raw cụ thể đã xảy ra lỗi này, và không gán số dòng ảnh hưởng riêng cho từng phép biến đổi.
+Văn bản được chuẩn Unicode NFC, xóa ký tự thay thế `U+FFFD`, gộp khoảng trắng và bỏ khoảng trắng đầu/cuối. Tên chương trình được bỏ tiền tố đánh số dạng `(1)`, `(2)` ở đầu; mã chương trình được bỏ dấu cách. BKA năm 2022 bỏ hậu tố x/y đứng sau chữ số để nối lịch sử với mã các năm sau. Tên gốc sau làm sạch vẫn được lưu ở `program_name`, tách khỏi khóa so khớp `name_key`. Các nguồn hiện hành không lưu cặp trước/sau của từng ô đã sửa; vì vậy không coi một ví dụ giả định là bằng chứng một dòng raw cụ thể đã xảy ra lỗi này, và không gán số dòng ảnh hưởng riêng cho từng phép biến đổi.
 
-Với tổ hợp, mã được viết hoa, bỏ khoảng trắng và sửa chữ `O` thành số `0` ở phần số của mã. Tổng kết dữ liệu xác nhận các dạng `BO3 → B03`, `BO0 → B00`, `AO1 → A01`. DB xác nhận B03 là “Toán, Ngữ văn, Sinh học”, B00 là “Toán, Hóa học, Sinh học” và A01 là “Toán, Vật lí, Tiếng Anh”. Các mã sau chuẩn hóa được loại lặp trong một record, sắp xếp và nối bằng `;`; bảng `admission_combos` tách mỗi cặp `(admission_id, combo)` để truy vấn. Quy tắc này tạo **264.630 lượt gắn**, không phải 264.630 record điểm mới.
+Với tổ hợp, mã được viết hoa, bỏ khoảng trắng và sửa chữ `O` thành số `0` ở phần số của mã. Tổng kết dữ liệu xác nhận các dạng `BO3 → B03`, `BO0 → B00`, `AO1 → A01`. DB xác nhận B03 là “Toán, Ngữ văn, Sinh học”, B00 là “Toán, Hóa học, Sinh học” và A01 là “Toán, Vật lí, Tiếng Anh”. Các mã sau chuẩn hóa được loại lặp trong một record, sắp xếp và nối bằng `;`; bảng `admission_combos` tách mỗi cặp `(admission_id, combo)` để truy vấn. Quy tắc này tạo **329.391 lượt gắn** trong bảng tổ hợp.
 
-Có 385 mã được sử dụng nhưng chỉ 253 mã trong số đó có tên môn ở danh mục. **132 mã còn thiếu tên môn vẫn được giữ trong dữ liệu**; hệ thống không tự đặt tên môn. Danh mục API có 298 mã được đặt tên, nên còn các mã có định nghĩa nhưng không xuất hiện trong tập điểm. Nếu cùng mã có nhiều định nghĩa, chọn định nghĩa có `school_count` lớn nhất để hiển thị; vẫn giữ các định nghĩa và số trường theo nguồn trong dữ liệu giải thích. Đây là cách chọn đại diện từ nguồn, không phải xác nhận một định nghĩa là đúng cho mọi trường.
+Trong 400 mã đang dùng, 256 mã có tên môn và 144 mã thiếu định nghĩa. Pipeline giữ các mã như K02, R22 và NL. Nội dung tổ hợp dạng văn bản chưa tách được còn trong JSON thô. `data/clean/quality_report.md` ghi số dòng bị ảnh hưởng của hai năm cũ.
 
 ### 2.4.3. Ghép điểm gốc và điểm quy đổi
 
@@ -333,7 +318,7 @@ Báo cáo làm sạch trước đây ghi nhận trường hợp bất thường 
 
 ### 2.4.4. Dòng trùng và dòng mâu thuẫn
 
-Sau ghép, 685 dòng trùng khóa và cùng điểm được bỏ. Việc bỏ trùng không dựa riêng vào mã ngành vì như vậy sẽ làm mất các chương trình, phương thức hoặc nhóm tổ hợp có ý nghĩa khác nhau. Với cùng khóa nhưng khác điểm, pipeline giữ toàn bộ 631 dòng liên quan và xuất danh sách vào `data/interim/conflicts.csv`. Số này đếm dòng tham gia mâu thuẫn, không phải số cặp và cũng không phải số trường sai dữ liệu.
+Sau ghép, 702 dòng trùng khóa và cùng điểm được bỏ. Việc bỏ trùng không dựa riêng vào mã ngành vì như vậy sẽ làm mất các chương trình, phương thức hoặc nhóm tổ hợp có ý nghĩa khác nhau. Với cùng khóa nhưng khác điểm, pipeline giữ toàn bộ 639 dòng liên quan và xuất danh sách vào `data/interim/conflicts.csv`. Số này đếm dòng tham gia mâu thuẫn, không phải số cặp và cũng không phải số trường sai dữ liệu.
 
 Ví dụ kiểm chứng được trong DB là hai dòng KHAC của SP2 nêu trên: trường, năm, phương thức, mã/tên chương trình, nhóm tổ hợp và ghi chú giống nhau, nhưng điểm lần lượt 21,27 và 19,69. Pipeline không tự chọn số cao hơn hoặc lấy trung bình vì đó là quyết định cần thông tin nguồn bổ sung. Các dòng này có thể vẫn không mang `flag`, do kiểm tra trùng khóa được lưu riêng với bộ cờ về thang/giá trị điểm.
 
@@ -358,7 +343,7 @@ Ví dụ kiểm chứng được trong DB là hai dòng KHAC của SP2 nêu trê
 
 Nguồn: bảng `METHODS` trong `pipeline/clean.py`; mã thực sự xuất hiện và số dòng sau chuẩn hóa tại Bảng 2.5 được kiểm chứng bằng SQLite.
 
-Khi điểm không vượt thang mặc định, pipeline giữ thang mặc định. Nếu vượt thang hoặc phương thức chưa có thang, chọn mức nhỏ nhất chứa được điểm trong `{30, 40, 100, 150, 1200, 1600}`. Nếu không mức nào chứa được điểm, thang để thiếu và gắn `outlier`. Không có phép quy mọi phương thức về thang 30. Các phương thức có thang khác nhau phải được lọc trước khi so sánh; `score_equiv` là giá trị lấy từ biểu diễn của nguồn, không phải kết quả tự nhân chia theo thang.
+Pipeline dùng thang mặc định theo phương thức hoặc suy thang từ giá trị. Riêng 2022–2023, V-ACT, HSA và TSA có điểm dương không quá 30 được gán thang 30 và cờ `quy_doi_suy_luan`. Học bạ có điểm dương không quá 10 được gán thang 10. Dòng THPT 193 điểm của XDA năm 2023 mang cờ `outlier`, cùng nhóm cờ với điểm vượt miền. Giá trị `score_equiv` đến từ biểu diễn nguồn.
 
 Hai ví dụ trong DB cho thấy giới hạn của suy thang. NTS, học bạ 2024, `KDQS2.1`, có điểm 31 được gán thang 40 và cờ `thang_khac_30`, trong khi cùng chương trình còn điểm 30 và 29 ở thang 30. Không đủ bằng chứng xác định 31 là thang 40 hay điểm có cộng ưu tiên. DDT, năm 2026, KHAC, `7510205_11`, có điểm 225 được gán thang 1.200 do không có thang 300 trong tập ứng viên. Đây là kết quả thuật toán, không phải nguồn xác nhận rằng bài thi tương ứng dùng thang 1.200.
 
@@ -368,25 +353,25 @@ Danh mục ngành được dựng từ chính dữ liệu điểm: lấy tiền 
 
 Với dòng chưa nhận diện được mã bảy số, pipeline tạo `name_key` bằng cách bỏ dấu, viết thường, bỏ phần trong ngoặc và một số từ chỉ chương trình, gộp dấu cách. Các từ như “quốc tế” hoặc “tiếng Anh” không bị xóa như những từ đơn lẻ không có nghĩa; tuy nhiên một số cụm mô tả chương trình đã quy định trong biểu thức chuẩn hóa vẫn có thể bị loại. Việc giữ nội dung phân biệt ngành giúp tránh gộp “Kinh doanh quốc tế” vào một ngành kinh doanh khác chỉ vì cùng có phần tên chung.
 
-Thứ tự thực hiện là **`ma_7_so` → sửa mã nguồn (`doi_ma_nguon`/`bo_ma_nguon`) → `thu_cong` → `ten_khop` → `dau_ten_chuan` → `ten_gan_dung` → `chua_ten_chuan`**, dừng ở quy tắc khớp đầu tiên; cuối cùng `ten_tu_ma` thay tên chương trình chỉ gồm chữ số bằng tên ngành chuẩn. Dòng `ma:<mã>` hoặc `ma:<mã>@<TRƯỜNG>` trong `data/manual/major_map.csv` đổi (`doi_ma_nguon`) hoặc bỏ (`bo_ma_nguon`, giá trị `-`) mã 7 số mà nguồn ghi sai. `thu_cong_bo` là nhánh của bước thủ công theo tên: dấu `-` yêu cầu để trống mã, ngăn những phép gán tự động chưa đáng tin. Các số liệu và tỉ lệ ở Bảng 2.9 lấy trực tiếp từ DB, tính trên mẫu số 71.011 và làm tròn hai chữ số thập phân.
+Thứ tự thực hiện là **`ma_7_so` → sửa mã nguồn (`doi_ma_nguon`/`bo_ma_nguon`) → `thu_cong` → `ten_khop` → `dau_ten_chuan` → `ten_gan_dung` → `chua_ten_chuan`**, dừng ở quy tắc khớp đầu tiên; cuối cùng `ten_tu_ma` thay tên chương trình chỉ gồm chữ số bằng tên ngành chuẩn. Dòng `ma:<mã>` hoặc `ma:<mã>@<TRƯỜNG>` trong `data/manual/major_map.csv` đổi (`doi_ma_nguon`) hoặc bỏ (`bo_ma_nguon`, giá trị `-`) mã 7 số mà nguồn ghi sai. `thu_cong_bo` là nhánh của bước thủ công theo tên: dấu `-` yêu cầu để trống mã, ngăn những phép gán tự động chưa đáng tin. Các số liệu và tỉ lệ ở Bảng 2.9 lấy trực tiếp từ DB, tính trên mẫu số 94.440 và làm tròn hai chữ số thập phân.
 
 **Bảng 2.9. Kết quả gán mã ngành theo quy tắc**
 
 | Thứ tự | Cách gán | Quy tắc | Số dòng | Tỉ lệ |
 | --- | --- | --- | ---: | ---: |
-| 1 | `ma_7_so` | Dùng tiền tố `7\d{6}` của mã chương trình | 56.261 | 79,23% |
+| 1 | `ma_7_so` | Dùng tiền tố `7\d{6}` của mã chương trình | 76.932 | 81,46% |
 | 1a | `doi_ma_nguon` | Mã nguồn ghi sai, đổi theo dòng `ma:<mã>` của bảng map | 5 | 0,01% |
-| 1b | `bo_ma_nguon` | Mã nguồn ghi sai, bỏ theo dòng `ma:<mã>` có giá trị `-` | 152 | 0,21% |
-| 2 | `thu_cong` | Tra `name_key` trong bảng map thủ công | 2.040 | 2,87% |
-| 2b | `thu_cong_bo` | Chủ động để trống mã theo dấu `-` | 61 | 0,09% |
-| 3 | `ten_khop` | Khớp `name_key` với tên đã biết mã | 9.413 | 13,26% |
-| 4 | `dau_ten_chuan` | Bắt đầu bằng tên chuẩn có ít nhất hai từ | 1.182 | 1,66% |
-| 5 | `ten_gan_dung` | `difflib` có độ giống tối thiểu 0,9 | 83 | 0,12% |
-| 6 | `chua_ten_chuan` | Chứa cụm tên chuẩn, đủ điều kiện và chiếm ít nhất 60% số từ cốt lõi | 113 | 0,16% |
+| 1b | `bo_ma_nguon` | Mã nguồn ghi sai, bỏ theo dòng `ma:<mã>` có giá trị `-` | 212 | 0,22% |
+| 2 | `thu_cong` | Tra `name_key` trong bảng map thủ công | 2.363 | 2,50% |
+| 2b | `thu_cong_bo` | Chủ động để trống mã theo dấu `-` | 71 | 0,08% |
+| 3 | `ten_khop` | Khớp `name_key` với tên đã biết mã | 11.282 | 11,95% |
+| 4 | `dau_ten_chuan` | Bắt đầu bằng tên chuẩn có ít nhất hai từ | 1.434 | 1,52% |
+| 5 | `ten_gan_dung` | `difflib` có độ giống tối thiểu 0,9 | 111 | 0,12% |
+| 6 | `chua_ten_chuan` | Chứa cụm tên chuẩn, đủ điều kiện và chiếm ít nhất 60% số từ cốt lõi | 127 | 0,13% |
 | 7 | `ten_tu_ma` | Tên chương trình chỉ là mã số, thay bằng tên ngành chuẩn | 15 | 0,02% |
-| — | Chưa khớp | Không có kết quả từ các quy tắc trên | 1.686 | 2,37% |
-| | **Có mã** | Không tính `bo_ma_nguon`, `thu_cong_bo` và chưa khớp | **69.112** | **97,33%** |
-| | **Chưa có mã** | 1.686 chưa khớp + 152 bỏ mã nguồn + 61 chủ động bỏ | **1.899** | **2,67%** |
+| — | Chưa khớp | Không có kết quả từ các quy tắc trên | 1.888 | 2,00% |
+|  | **Có mã** | Không tính `bo_ma_nguon`, `thu_cong_bo` và chưa khớp | 92.269 | 97,70% |
+|  | **Chưa có mã** | Gồm dòng chưa khớp và các nhánh chủ động bỏ mã | 2.171 | 2,30% |
 
 Nguồn: `SELECT match_how, COUNT(*) FROM admissions GROUP BY match_how` và kiểm tra `major_code` trong `data/eduradar.db`; mô tả quy tắc từ `pipeline/clean.py`. Các tỉ lệ thành phần có thể không cộng đúng 100,00% do làm tròn.
 
@@ -413,7 +398,7 @@ Nguồn: truy vấn `admissions` LEFT JOIN `majors` trong `data/eduradar.db`. Đ
 
 Lỗi đã được sửa trong cách dựng từ điển tên là chọn **mã xuất hiện trội** thay cho mã gặp đầu tiên. Nếu nhiều mã dùng cùng một tên, `key_to_code` đếm lượt xuất hiện của cặp tên–mã; khi dựng tên danh mục và cụm từ chuẩn, hàm `dominant` ưu tiên mã có nhiều dòng sử dụng. Ví dụ DB đồng thời có `7310120` và `7340120` mang tên Kinh doanh quốc tế; `7340002` và `7340101` cùng mang tên Quản trị kinh doanh. Quy tắc đa số giảm sự phụ thuộc thứ tự đọc dữ liệu, nhưng không xác thực được mã ít gặp là sai hay mã trội là mã pháp lý đúng. Những trường hợp bất định cần sửa qua `data/manual/major_map.csv`.
 
-Ví dụ `CH-E11` cho thấy khớp gần đúng có thể gộp một tên chuyên biệt vào ngành rộng hơn. Các phép khớp tên, đặc biệt tiền tố, gần đúng và chứa cụm, là heuristic. Tỉ lệ 97,33% vì vậy là **độ phủ gán mã**, không phải độ chính xác 97,33%. Báo cáo chất lượng hiện hành ghi 168 khóa tên chưa map (`data/interim/major_unmatched.csv`); tổng số dòng chưa có mã là 1.899, trong đó đã bao gồm hai nhánh bỏ mã có chủ đích. Lần xử lý 09/11/2026 thêm các dòng sửa mã nguồn (`doi_ma_nguon`, `bo_ma_nguon`) và rà lại bảng map thủ công; các mã nguồn bị xác định là ghi sai được để trống thay vì giữ.
+Khớp gần đúng có thể gộp tên chuyên biệt vào một ngành rộng hơn. Tỉ lệ 97,70% đo độ phủ gán mã. Còn 2.171 dòng chưa có mã, gồm các nhánh chủ động bỏ và dòng chưa khớp. Tham chiếu map ngành cho 2024–2026 lấy từ lát cắt đã chốt.
 
 ### 2.5.3. Loại chương trình và địa bàn
 
@@ -422,25 +407,25 @@ Loại chương trình được nhận diện trên tên cộng mã sau bỏ d�
 **Bảng 2.11. Số dòng theo loại chương trình**
 
 | Nhãn | Số dòng |
-| --- | ---: |
-| CHUAN | 62.618 |
-| TIENG_ANH | 3.111 |
-| LIEN_KET | 1.510 |
-| TIEN_TIEN | 1.290 |
-| CLC | 1.287 |
-| PHAN_HIEU | 1.079 |
-| TAI_NANG | 116 |
-| **Tổng** | **71.011** |
+| --- | --- |
+| CHUAN | 84.268 |
+| TIENG_ANH | 3.498 |
+| CLC | 2.051 |
+| LIEN_KET | 1.805 |
+| TIEN_TIEN | 1.433 |
+| PHAN_HIEU | 1.247 |
+| TAI_NANG | 138 |
+| Tổng | 94.440 |
 
-Nguồn: `data/clean/quality_report.md`, đối chiếu GROUP BY `program_type` trong SQLite.
+Nguồn: `data/eduradar.db`, `data/raw/fetch_log.csv` và `data/clean/quality_report.md`.
 
 Địa bàn được gán theo địa chỉ trường hoặc phân hiệu cụ thể; không lấy tỉnh đại học mẹ áp cho mọi thành viên. Các địa chỉ cũ được chuẩn hóa về tên sau sắp xếp năm 2025. Theo tổng kết, VJU/QHQ/QHY thuộc Hà Nội, QSA thuộc An Giang; phân hiệu ĐHTN tại Hà Giang được quy về Tuyên Quang, phân hiệu ĐH Đà Nẵng tại Kon Tum về Quảng Ngãi, phân hiệu ĐHQG-HCM tại Bến Tre về Vĩnh Long. Với một mã có nhiều cơ sở, bộ lọc chỉ biểu diễn một tỉnh theo địa chỉ chính đã đối chiếu; dữ liệu không mô tả đầy đủ mạng lưới cơ sở.
 
-Tài liệu tổng kết ghi lớp hợp cuối có 90 địa chỉ chính thức, 95 VNUR và 107 HOCMAI. Tuy nhiên DB nền đang lưu `province = 'Khác'` cho 107 mã và `province_source` rỗng ở các mã này. Vì vậy khi sử dụng DB riêng cho phân tích địa bàn, cần hợp phần HOCMAI hoặc ghi nhận các trường chưa xác định; không được dùng độ phủ cuối của web thay cho kết quả truy vấn DB nền.
+SQLite có tỉnh cụ thể cho 187 trường. Ứng dụng bổ sung địa bàn từ đề án HOCMAI. DNV và DVX được cập nhật tỉnh từ bảng địa bàn thủ công.
 
 ### 2.5.4. VNUR 2026 và quan hệ kế thừa
 
-Hạng VNUR được nhập thủ công và ghép theo mã trường. Pipeline kiểm tra mã trường có trong danh mục và không được gán hai hạng cho cùng một mã. Các trường có ghi chú bắt đầu bằng “thuộc …” được đánh dấu quan hệ kế thừa, lưu tên đại học mẹ ở `vnur_parent`. Có **95 trường có hạng trực tiếp, 54 đơn vị kế thừa**, tổng cộng 149/292 trường, tương ứng 51,03%.
+Hạng VNUR được nhập thủ công và ghép theo mã trường. Pipeline kiểm tra mã trường có trong danh mục và không được gán hai hạng cho cùng một mã. Các trường có ghi chú bắt đầu bằng “thuộc …” được đánh dấu quan hệ kế thừa, lưu tên đại học mẹ ở `vnur_parent`. Có **95 trường có hạng trực tiếp, 54 đơn vị kế thừa**, tổng cộng 149/294 trường, tương ứng 50,68%.
 
 Hạng kế thừa chỉ là thông tin tham khảo theo đơn vị mẹ; không được diễn giải rằng VNUR đã xếp hạng riêng từng phân hiệu hoặc trường thành viên. Trên giao diện phải giữ nhãn tên đại học mẹ. Hạng VNUR 2026 được dùng tham khảo cho cả ba năm của bộ điểm, nên không phù hợp để suy luận thứ hạng trường đã thay đổi thế nào từ 2024 đến 2026.
 
@@ -448,7 +433,7 @@ Hạng kế thừa chỉ là thông tin tham khảo theo đơn vị mẹ; không
 
 `pipeline/dean.py` dùng BeautifulSoup đọc phần HTML trong nội dung bài, bỏ `style`, `script`, `noscript` và các bảng danh sách ngành. Bộ trích xuất duyệt H2/H3/H4 cùng đoạn văn, mục danh sách và hàng bảng; H2 xác định nhóm phương thức hoặc thời gian/hồ sơ, H3 tạo từng phương thức, H4 định hướng các trường như đối tượng, điều kiện, chỉ tiêu, điểm cộng và quy tắc. Các đoạn được tách thành dữ kiện ngắn, loại lặp; dữ kiện xuất hiện ở nhiều phương thức được đưa sang phần dùng chung. Thời gian và hồ sơ chỉ được hiển thị khi nội dung nguồn có căn cứ.
 
-Kết quả có **267/292 trường (91,44%)** có đề án. Trong 271 bài nguồn, 268 bài ghép vào 267 mã trường, tức có một mã nhận hai bài; ba bài ngoài danh mục điểm được để chưa ghép. Dữ liệu có 1.190 mục phương thức và 8.208 gạch đầu dòng dữ kiện, không phải 8.208 thông báo độc lập. Quyết định ghép bài với mã trường nằm ở `data/manual/dean_map.csv`; đầu ra chỉ giữ dữ kiện cấu trúc và URL bài gốc.
+Kết quả có **267/292 trường trong tổng kết bộ bổ trợ 2024–2026** có đề án. Trong 271 bài nguồn, 268 bài ghép vào 267 mã trường, tức có một mã nhận hai bài; ba bài ngoài danh mục điểm được để chưa ghép. Dữ liệu có 1.190 mục phương thức và 8.208 gạch đầu dòng dữ kiện, không phải 8.208 thông báo độc lập. Quyết định ghép bài với mã trường nằm ở `data/manual/dean_map.csv`; đầu ra chỉ giữ dữ kiện cấu trúc và URL bài gốc.
 
 Có **91 bài** mà năm ở tiêu đề khác năm trong H2 phương thức. Bộ xử lý giữ cả `year` và `methods_year`, đồng thời ghi chú để người đọc thấy sự khác biệt; không đổi mọi đề án cũ thành năm 2026 chỉ vì bài xuất hiện trong trang tổng hợp hiện tại. Đây là giới hạn về tính đồng nhất thời gian của nguồn, không được giải quyết bằng cách ghi đè năm.
 
@@ -477,7 +462,7 @@ Theo tổng kết, đã ghi overrides cho đủ **32 mục** trong `data/manual/
 
 Các ví dụ có bằng chứng trong tổng kết minh họa lý do phải giữ đơn vị và giới hạn: HHA giữ “gần 700.000 đồng/tín chỉ” và tách chương trình tiếng Việt/Anh; KTA, DVB, TDB giữ đơn vị riêng cho từng dòng để không cộng hoặc nhân hai cách thu; NTS chỉ gán đơn vị năm cho mức tiêu chuẩn 28–32 triệu đồng/năm, các khoảng viết tắt thiếu đơn vị được ghi rõ chưa có đơn vị trong nguồn; SIU ghi biểu phí đã bao gồm ưu đãi học bổng và giảm theo cách thanh toán. Không dùng một mức i-Hons của bảng chung FTU làm trần cho mọi chương trình tại NTS.
 
-Bảy mã **DBH, DKT, DNB, HFH, NHP, NLG, SDU** chưa xác minh được mức tiền. Các mục này giữ thông báo giới hạn và không hiển thị số tiền. Độ phủ học phí có mức là **285/292 = 97,60%**, không đồng nghĩa 97,60% trường đã có học phí chính thức 2026 theo cùng một đơn vị.
+Bảy mã **DBH, DKT, DNB, HFH, NHP, NLG, SDU** chưa xác minh được mức tiền. Các mục này giữ thông báo giới hạn và không hiển thị số tiền. Độ phủ học phí có mức là **285/292 trường trong tổng kết bộ bổ trợ 2024–2026**, không đồng nghĩa 97,60% trường đã có học phí chính thức 2026 theo cùng một đơn vị.
 
 ## 2.6. Đánh giá chất lượng, độ phủ và giới hạn
 
@@ -485,42 +470,41 @@ Bảy mã **DBH, DKT, DNB, HFH, NHP, NLG, SDU** chưa xác minh được mức t
 
 **Bảng 2.13. Cờ chất lượng trong bảng điểm sạch**
 
-| Cờ | Ý nghĩa của quy tắc | Số dòng |
-| --- | --- | ---: |
-| Rỗng (`ok` khi thống kê) | Không vi phạm ba quy tắc cờ hiện có | 69.893 |
-| `thang_khac_30` | THPT/học bạ được suy ra thang khác 30, chưa có cờ khác ưu tiên | 1.113 |
-| `diem_thap_bat_thuong` | THPT có điểm dưới 12 | 3 |
-| `outlier` | Điểm vượt mọi thang ứng viên, không xác định được thang | 2 |
-| **Tổng** | | **71.011** |
+| Cờ | Ý nghĩa | Số dòng |
+| --- | --- | --- |
+| Rỗng (ok) | Dòng không có cờ | 90.515 |
+| thang_khac_30 | THPT hoặc học bạ có thang khác 30 | 2.344 |
+| quy_doi_suy_luan | V-ACT, HSA hoặc TSA năm cũ gán thang 30 | 1.565 |
+| diem_thap_bat_thuong | THPT dưới 12 điểm | 9 |
+| outlier | Điểm vượt miền hoặc trường hợp XDA nêu ở mục 2.5.1 | 7 |
+| Tổng |  | 94.440 |
 
-Nguồn: `data/clean/quality_report.md`, GROUP BY `flag` trong `data/eduradar.db`.
+Nguồn: `data/eduradar.db`, `data/raw/fetch_log.csv` và `data/clean/quality_report.md`.
 
-Ba điểm THPT thấp là DNC/2024, Kỹ thuật y sinh và Kiến trúc, cùng 6 điểm; GNT/2024, Diễn viên Kịch - Điện ảnh liên thông, 5 điểm. Hai outlier là KHA/2024/KETHOP/EP15 với 2.600 điểm và PKA/2025/HOCBA/FBE8 với 2.333 điểm. Các dòng này vẫn được giữ để người dùng thấy giá trị nguồn; cần lọc cờ khi tạo tập phân tích yêu cầu điểm tin cậy hơn. Cờ rỗng chỉ có nghĩa không trúng ba quy tắc trên, không chứng minh record chính xác hoặc không trùng khóa.
+Trong lát cắt 2024–2026, ba điểm THPT thấp là DNC/2024, Kỹ thuật y sinh và Kiến trúc, cùng 6 điểm; GNT/2024, Diễn viên Kịch - Điện ảnh liên thông, 5 điểm. Hai outlier của lát cắt này là KHA/2024/KETHOP/EP15 với 2.600 điểm và PKA/2025/HOCBA/FBE8 với 2.333 điểm. Các dòng này vẫn được giữ để người dùng thấy giá trị nguồn; cần lọc cờ khi tạo tập phân tích yêu cầu điểm tin cậy hơn. Cờ rỗng chỉ cho biết dòng không thuộc quy tắc gắn cờ.
 
 **Bảng 2.14. Độ phủ điểm theo năm và tính liên tục của trường**
 
-| Chỉ tiêu | 2024 | 2025 | 2026 |
-| --- | ---: | ---: | ---: |
-| Trường có ít nhất một record | 279 | 278 | 276 |
-| Thiếu dữ liệu so với 292 trường có điểm ở ít nhất một năm | 13 | 14 | 16 |
-| Thiếu dữ liệu so với 307 trường được chọn để crawl | 28 | 29 | 31 |
-| Số record sạch | 18.590 | 24.234 | 28.187 |
+| Chỉ tiêu | 2022 | 2023 | 2024 | 2025 | 2026 |
+| --- | --- | --- | --- | --- | --- |
+| Trường có ít nhất một record | 269 | 270 | 279 | 278 | 276 |
+| Trường thiếu so với tập có điểm | 25 | 24 | 15 | 16 | 18 |
+| Trang rỗng ở lần tải cuối | 38 | 37 | 28 | 29 | 31 |
+| Số record sạch | 10.450 | 12.979 | 18.590 | 24.234 | 28.187 |
 
-Nguồn: `data/eduradar.db`, `data/raw/fetch_log.csv`. Có **259/292 trường** có dữ liệu đủ cả ba năm; tập ba năm không phải panel cân bằng.
+Nguồn: `data/eduradar.db`, `data/raw/fetch_log.csv` và `data/clean/quality_report.md`. Có 244/294 trường có dữ liệu cả năm năm.
 
-**Bảng 2.15. Độ phủ các lớp thông tin bổ trợ và giới hạn của mẫu số**
+**Bảng 2.15. Độ phủ các lớp thông tin bổ trợ**
 
 | Lớp thông tin | Độ phủ | Điều kiện diễn giải |
 | --- | --- | --- |
-| Gán mã ngành | 69.112/71.011 dòng = 97,33% | Độ phủ tự động/thủ công, chưa phải độ chính xác đã kiểm tay |
-| Đề án HOCMAI | 267/292 trường = 91,44% | Còn 25 trường chưa có; năm trong bài có thể không đồng nhất |
-| Học phí có mức tiền | 285/292 trường = 97,60% | Nguồn, năm và đơn vị khác nhau; 7 mục không có mức đã xác minh |
-| VNUR, gồm kế thừa | 149/292 trường = 51,03% | Chỉ 95 hạng trực tiếp; 54 đơn vị dùng quan hệ với đại học mẹ |
-| Tỉnh trong DB nền | 185/292 trường = 63,36% | 90 địa chỉ chính thức + 95 VNUR; còn 107 `Khác` |
-| Tỉnh sau hợp lớp HOCMAI theo tổng kết | 292/292 trường = 100,00% | Thêm 107 từ HOCMAI; 30 tỉnh/thành được biểu diễn |
-| Mã tổ hợp đang dùng có tên môn | 253/385 mã = 65,71% | 132 mã thiếu tên môn vẫn nằm trong dữ liệu |
+| Gán mã ngành | 92.269/94.440 dòng = 97,70% | Độ phủ gán mã |
+| Học phí bộ đầu trong SQLite | 203 trường | Học phí bổ sung và giới hạn đơn vị ở mục 2.5.6 |
+| VNUR | 149/294 trường | Gồm hạng trực tiếp và kế thừa |
+| Tỉnh trong DB nền | 187/294 trường | Web bổ sung địa bàn từ đề án |
+| Tổ hợp có tên môn | 256/400 mã | Giữ mã thiếu tên môn |
 
-Nguồn: `docs/TONG_KET_DU_LIEU.md` và truy vấn `data/eduradar.db`. Mẫu số điểm là dòng; các lớp bổ trợ là mã trường; tổ hợp là mã phân biệt, không so trực tiếp các tỉ lệ này với nhau.
+Nguồn: `data/eduradar.db` cho tập trường, mã ngành, hạng, tỉnh và tổ hợp. Hồ sơ về đề án và học phí dẫn tại mục 2.5.5–2.5.6.
 
 Lược đồ SQLite hiện có bốn bảng lõi `universities`, `majors`, `admissions`, `admission_combos`, cùng hai bảng tra cứu/bổ trợ `combos`, `tuition`. Việc mô tả bốn bảng lõi không có nghĩa file DB chỉ chứa bốn bảng. Đề án và học phí bổ sung được xuất ở lớp JSON riêng của pipeline. Tương tự, độ phủ tỉnh 100% trong tổng kết là kết quả hợp cuối; nếu chỉ cấp DB nền cho một phép phân tích khác thì vẫn phải xử lý 107 mã chưa có địa bàn tại đó.
 
@@ -528,9 +512,9 @@ Lược đồ SQLite hiện có bốn bảng lõi `universities`, `majors`, `adm
 
 Hồ sơ kiểm chứng trước đây đề xuất chọn 20 dòng, phân tầng hai dòng cho mỗi trong mười phương thức và dùng seed 42. Tuy nhiên kết quả số dòng khớp trong báo cáo làm sạch vẫn để **\_\_/20**; các nguồn kiểm chứng được chốt cho chương này chưa cung cấp kết quả đối chiếu hoàn tất với trang nguồn. Vì vậy, báo cáo **chưa công bố tỉ lệ chính xác của mẫu 20 dòng**, không tự điền 20/20. Đếm số record, tính độ phủ và kiểm tra quy tắc trong DB là kiểm chứng tính nhất quán nội bộ; chúng không thay cho việc xác minh giá trị với thông báo tuyển sinh gốc.
 
-Các giới hạn chính gồm: (i) phụ thuộc một trang tổng hợp cho điểm chuẩn, có thể kế thừa thiếu hoặc sai từ nguồn; (ii) thang điểm một phần là suy luận từ giá trị, chưa bao quát mọi bài thi; (iii) 631 dòng cùng khóa khác điểm chưa được phân xử; (iv) danh mục ngành dựng từ dữ liệu có mã đồng tên, và các phép map tên chưa đo độ chính xác riêng; (v) 1.899 dòng chưa gán mã sẽ không tạo quan hệ trường–ngành ở bước cần mã ngành; (vi) thiếu trường–năm làm thay đổi tập nút giữa các năm; (vii) học phí, đề án và VNUR không đồng nhất về mốc thời gian hoặc phạm vi; (viii) chưa có hồ sơ URL/ngày truy cập đầy đủ đến từng bài cho mọi nguồn bổ trợ trong bộ bằng chứng của chương.
+Các giới hạn chính gồm: (i) phụ thuộc một trang tổng hợp cho điểm chuẩn, có thể kế thừa thiếu hoặc sai từ nguồn; (ii) thang điểm một phần là suy luận từ giá trị, chưa bao quát mọi bài thi; (iii) 639 dòng cùng khóa khác điểm chưa được phân xử; (iv) danh mục ngành dựng từ dữ liệu có mã đồng tên, và các phép map tên chưa đo độ chính xác riêng; (v) 2.171 dòng chưa gán mã sẽ không tạo quan hệ trường–ngành ở bước cần mã ngành; (vi) thiếu trường–năm làm thay đổi tập nút giữa các năm; (vii) học phí, đề án và VNUR không đồng nhất về mốc thời gian hoặc phạm vi; (viii) chưa có hồ sơ URL/ngày truy cập đầy đủ đến từng bài cho mọi nguồn bổ trợ trong bộ bằng chứng của chương.
 
-Với các giới hạn đó, tập dữ liệu vẫn đạt các kết quả đo được cho đồ án: **71.011 record sạch, 292 trường, 455 mã ngành, 97,33% dòng được gán mã**; dữ liệu đủ để xây mạng và hỗ trợ tra cứu. Các kết quả SNA ở chương sau cần được diễn giải là cấu trúc của tập dữ liệu đã thu thập, không là bức tranh đầy đủ về hành vi chọn trường, chỉ tiêu hoặc xác suất trúng tuyển của thí sinh.
+Tập tra cứu có **94.440 dòng sạch, 294 trường và 498 mã ngành**, với 97,70% dòng có mã. Mạng chính 2024–2026 dùng lát cắt có 455 mã ngành.
 
 
 # Chương 3. Mô hình mạng và các độ đo SNA
@@ -1182,6 +1166,36 @@ Các bảng sau chép đủ mọi cột của `summary.csv` cho từng mạng v�
 
 *Nguồn mục 3.4: `data/network/summary.csv`, `data/eduradar.db`, `docs/do_nhay_sna.md`.*
 
+## 3.5. Xu hướng mạng 5 năm (bổ sung)
+
+Các mạng 2022–2023 được dựng riêng với cùng định nghĩa G1–G4. Nguồn hai năm cũ thiếu nhiều nhãn xét tuyển,
+gồm xét tuyển kết hợp, xét thẳng, chứng chỉ quốc tế và V-SAT. Hàng G1 chỉ THPT dùng cùng một phương thức
+ở cả năm năm để so sánh công bằng hơn. Độ phủ trường và ngành vẫn khác nhau giữa các năm.
+
+**Bảng 3.23. Quy mô G1**
+
+| Phạm vi | 2022 | 2023 | 2024 | 2025 | 2026 |
+| --- | --- | --- | --- | --- | --- |
+| G1 mọi phương thức | 266 / 430 / 3.985 | 267 / 420 / 4.124 | 276 / 413 / 4.429 | 278 / 419 / 4.662 | 276 / 421 / 5.046 |
+| G1 chỉ THPT | 266 / 429 / 3.971 | 266 / 412 / 4.076 | 276 / 407 / 4.384 | 271 / 410 / 4.539 | 238 / 389 / 4.455 |
+
+Nguồn: `data/network/summary.csv` và `data/network_2022_2023/summary.csv`. Mỗi ô là số trường / ngành / cạnh. G1 chỉ THPT tính từ `data/eduradar.db`, dùng dòng THPT đã gán mã ngành.
+
+**Bảng 3.24. Độ đo toàn mạng**
+
+| Mạng | 2022 | 2023 | 2024 | 2025 | 2026 |
+| --- | --- | --- | --- | --- | --- |
+| G1 Trường–Ngành | 0,0165 / 3,4006 / 10 / 0,1321 / 0,4056 | 0,0175 / 3,3351 / 8 / 0,1371 / 0,3976 | 0,0187 / 3,3014 / 8 / 0,1291 / 0,4079 | 0,0192 / 3,3171 / 8 / 0,1279 / 0,3929 | 0,0208 / 3,2793 / 7 / 0,1227 / 0,3619 |
+| G2 Trường–Trường | 0,0830 / 3,4682 / 16 / 0,5673 / 0,4714 | 0,0838 / 2,9617 / 8 / 0,5354 / 0,4678 | 0,0836 / 2,7499 / 8 / 0,5582 / 0,4489 | 0,0790 / 3,4301 / 13 / 0,5493 / 0,4939 | 0,0816 / 3,2444 / 12 / 0,5485 / 0,4845 |
+| G3 Ngành–Ngành | 0,0184 / 5,6727 / 14 / 0,5449 / 0,8442 | 0,0198 / 5,4344 / 14 / 0,5618 / 0,8400 | 0,0189 / 5,6952 / 17 / 0,5149 / 0,8358 | 0,0201 / 5,6750 / 14 / 0,5611 / 0,8443 | 0,0204 / 5,6705 / 14 / 0,5122 / 0,8363 |
+| G4 Cạnh tranh | 0,1429 / 1,8969 / 5 / 0,4343 / 0,3620 | 0,1541 / 1,8594 / 4 / 0,4651 / 0,3709 | 0,1578 / 1,8558 / 4 / 0,4700 / 0,3685 | 0,1602 / 1,7984 / 4 / 0,4521 / 0,3642 | 0,1812 / 1,7399 / 4 / 0,4637 / 0,3184 |
+| G1 chỉ THPT | 0,0165 / 3,4068 / 10 / 0,1324 / 0,4602 | 0,0178 / 3,3288 / 8 / 0,1379 / 0,4355 | 0,0188 / 3,2852 / 8 / 0,1281 / 0,4277 | 0,0196 / 3,2715 / 8 / 0,1230 / 0,4197 | 0,0227 / 3,1598 / 7 / 0,1155 / 0,3759 |
+
+Nguồn: `data/network/summary.csv` và `data/network_2022_2023/summary.csv`. G1 chỉ THPT tính từ `data/eduradar.db` theo cùng quy tắc dựng G1.
+Mỗi ô theo thứ tự mật độ / đường đi trung bình / đường kính / clustering / modularity Louvain.
+Đường đi và đường kính tính trên thành phần liên thông lớn nhất và bỏ hướng cạnh đối với G4.
+G1 dùng clustering hai phía Latapy.
+
 # Chương 4. Thuật toán áp dụng
 
 ## 4.1. Louvain: phát hiện cộng đồng trường và ngành
@@ -1605,7 +1619,7 @@ Các khối ngành tách rõ, giữa các khối có rất ít cạnh: khối ki
 
 ## 6.1. Địa chỉ và kiến trúc vận hành
 
-Ứng dụng công khai: [https://diemthidaihoc.com](https://diemthidaihoc.com). Bản tĩnh gồm HTML, CSS, JavaScript và JSON xuất trước bởi `scripts/export_static.py`, chạy được khi máy chủ FastAPI đã tắt. Bản chạy tại máy dùng `webapp/main.py` (FastAPI) truy vấn SQLite cho cùng giao diện `webapp/static/`. Luồng: crawler → raw → `pipeline/clean.py` → SQLite → FastAPI và `sna/build.py`; xuất JSON chỉ là bước đóng gói. Đầu trang hiển thị hai mốc lấy từ dữ liệu: **Thu thập dữ liệu 23/10/2026** (`MAX(crawled_at)`) và **Xử lý/cập nhật 09/11/2026** (`updated_on`).
+Ứng dụng công khai: [https://diemthidaihoc.com](https://diemthidaihoc.com). Bản tĩnh gồm HTML, CSS, JavaScript và JSON xuất trước bởi `scripts/export_static.py`, chạy được khi máy chủ FastAPI đã tắt. Bản chạy tại máy dùng `webapp/main.py` (FastAPI) truy vấn SQLite cho cùng giao diện `webapp/static/`. Luồng: crawler → raw → `pipeline/clean.py` → SQLite → FastAPI và `sna/build.py`; xuất JSON chỉ là bước đóng gói. Đầu trang hiển thị hai mốc lấy từ dữ liệu: **Thu thập dữ liệu 03/12/2026** (`MAX(crawled_at)`) và **Xử lý/cập nhật 03/12/2026** (`updated_on`).
 
 ## 6.2. Sáu tab và chức năng
 
@@ -1613,14 +1627,14 @@ Các khối ngành tách rõ, giữa các khối có rất ít cạnh: khối ki
 
 | Tab | Chức năng chính | Liên hệ với đồ án |
 | --- | --- | --- |
-| Theo trường | Tìm tên/mã, lọc tỉnh và năm; điểm theo phương thức, chương trình, tổ hợp; đề án, học phí có nguồn | Kiểm tra dữ liệu sạch, đơn vị học phí, năm đề án, hạng kế thừa |
+| Theo trường | Tìm tên/mã, lọc tỉnh và năm 2022–2026, mặc định năm mới nhất. Điểm theo phương thức, chương trình, tổ hợp; đề án, học phí có nguồn | Kiểm tra dữ liệu sạch, đơn vị học phí, năm đề án, hạng kế thừa |
 | Theo ngành | Tra mã ngành chuẩn hoặc tên chương trình; so trường theo năm, phương thức; gợi ý ngành tương tự từ G3 | Đưa chuẩn hoá mã ngành và mạng chiếu G3 vào tra cứu |
-| Xếp nguyện vọng | Nhập điểm, tổ hợp, 5–15 nguyện vọng và mức mong muốn (1–5 sao); dự báo điểm chuẩn năm sau, xác suất đỗ từng nguyện vọng và thứ tự đăng ký đề xuất | Dùng chuỗi điểm chuẩn THPT 3 năm của từng chương trình |
+| Xếp nguyện vọng | Nhập điểm, tổ hợp, 5–15 nguyện vọng và mức mong muốn (1–5 sao); dự báo điểm chuẩn năm sau, xác suất đỗ từng nguyện vọng và thứ tự đăng ký đề xuất | Hiển thị lịch sử đến năm năm. Mô hình dùng ba năm THPT gần nhất |
 | Tư vấn chọn ngành | Trắc nghiệm 58 câu (sở thích RIASEC, tính cách MBTI, giá trị, học lực, điều kiện) và bảng điểm; chấm mức phù hợp với 86 ngành, kèm khả năng trúng tuyển và lý do | Kết hợp hồ sơ người dùng với điểm chuẩn THPT 2026 thật |
-| Mạng SNA | G1–G4 × 3 năm; thẻ định nghĩa đồ thị; chỉ số nhóm theo chủ đề, tên tiếng Việt và công thức; tìm nút, bấm nút xem độ đo, lọc cộng đồng | Minh hoạ trực tiếp Chương 3–4 |
-| Độ phủ dữ liệu | Cách thu thập (nguồn, 2 API, số request, độ trễ, robots.txt), phễu làm sạch 76.726 → 71.011, cách gán mã ngành, cờ chất lượng; độ phủ từng trường–năm, học phí, đề án | Công khai quy trình và phần thiếu để người dùng tự đánh giá |
+| Mạng SNA | G1–G4 cho 2024–2026. Thẻ định nghĩa đồ thị; chỉ số nhóm theo chủ đề, tên tiếng Việt và công thức; tìm nút, bấm nút xem độ đo, lọc cộng đồng | Minh hoạ trực tiếp Chương 3–4 |
+| Độ phủ dữ liệu | Cách thu thập (nguồn, 2 API, số request, độ trễ, robots.txt), phễu làm sạch 100.204 → 94.440, cách gán mã ngành, cờ chất lượng; độ phủ từng trường–năm, học phí, đề án | Công khai quy trình và phần thiếu để người dùng tự đánh giá |
 
-*Nguồn: `webapp/static/index.html`, `app.js`, `nv.js`, `career.js`, `webapp/main.py`.*
+Nguồn: SQLite cho phạm vi điểm chuẩn, quality_report.md cho phễu làm sạch và data/network/summary.csv cho phạm vi mạng. Chức năng giao diện đối chiếu với webapp/.
 
 **Xếp nguyện vọng** (`nv.js`). Với mỗi chương trình, điểm chuẩn năm sau được dự báo bằng $\hat s=0{,}5\,(\beta_0+\beta_1s_{t-1}+\beta_2s_t)+0{,}5\,s_t$, hệ số hồi quy học từ dữ liệu ba năm (dự báo năm thứ ba từ hai năm trước rồi so với thực tế; chương trình chỉ có một năm dùng hồi quy một biến). Sai số không giả định phân phối chuẩn: dùng 41 phân vị của sai số thực tế, chia theo mức dao động giữa hai năm gần nhất (ổn định / dao động vừa / mạnh). Xác suất đỗ $P=F(\text{điểm}-\hat s)$ xếp nhóm An toàn (≥ 90%), Vừa sức (≥ 60%), Mạo hiểm (≥ 20%), Rất khó. Thứ tự đề xuất sắp theo mức mong muốn giảm dần rồi xác suất đỗ tăng dần (nguyện vọng khó đặt trước không làm mất cơ hội nguyện vọng sau); trang tính xác suất trúng ở từng nguyện vọng theo chuỗi xét lần lượt và giải thích lý do mỗi lần đổi chỗ. Giới hạn 15 nguyện vọng, ngành sư phạm chỉ ở nguyện vọng 1–5.
 
@@ -1628,11 +1642,11 @@ Các khối ngành tách rõ, giữa các khối có rất ít cạnh: khối ki
 
 ![Theo trường](fig/web_uni.png)
 
-*Hình 6.1. Tab Theo trường, 1.280 px: danh mục 292 trường xếp theo hạng VNUR.*
+*Hình 6.1. Tab Theo trường, 1.280 px: danh mục của bản chụp ngày 21/11/2026, xếp theo hạng VNUR.*
 
 ![Theo ngành](fig/web_major.png)
 
-*Hình 6.2. Tra ngành Công nghệ thông tin (7480201), 1.280 px; 1.899 dòng chưa có mã ngành vẫn là giới hạn khi tra theo ngành chuẩn.*
+*Hình 6.2. Tra ngành Công nghệ thông tin (7480201), 1.280 px; dòng chưa có mã ngành tra được theo tên chương trình.*
 
 ![Xếp nguyện vọng](fig/web_nv.png)
 
@@ -1666,16 +1680,16 @@ Các khối ngành tách rõ, giữa các khối có rất ít cạnh: khối ki
 
 ## 6.3. Kiểm chứng ứng dụng
 
-`scripts/check_static.py` so dữ liệu bản tĩnh với FastAPI (meta, đề án, trang trường, ngành, chương trình, mạng G2) và kiểm 624 trang HTML, sitemap, liên kết nội bộ; `--committed` kiểm dữ liệu đã commit. `scripts/check_static_browser.cjs` chạy Edge headless ở 375 px và 1.280 px cho cả bản tĩnh và FastAPI: sáu tab, 25 phép đối chiếu API, không lỗi console/HTTP, không tràn ngang; thêm 10 trang SEO ngẫu nhiên. Ngày 21/11/2026 cả bốn mức kiểm đều đạt; ngoài ra đã duyệt 4 mạng × 3 năm trên tab Mạng SNA và quét toàn bộ 619 trang trường/ngành ở 375 px (0 trang tràn ngang). Các kiểm tra này xác nhận tính nhất quán giữa hai cách phục vụ, không thay cho việc đối chiếu thông báo gốc.
+Bản xuất 2022–2026 được đối chiếu với FastAPI. Bộ chọn mở năm mới nhất và cho chuyển sang 2022 hoặc 2023. Các trường chỉ có điểm lịch sử vẫn mở được theo năm cuối có dữ liệu. Dòng mang `quy_doi_suy_luan` hiển thị “thang 30 (suy luận)”. Dữ liệu điểm lấy từ `data/eduradar.db`, mạng trên web lấy từ `data/network/summary.csv`.
 
 ## 6.4. Kịch bản demo sáu bước
 
-1. Mở https://diemthidaihoc.com; chỉ hai mốc ngày ở đầu trang. Tại Theo trường tìm BKA, năm 2026: một dòng điểm kèm tổ hợp, phần đề án và học phí (năm, đơn vị, nguồn).
-2. Theo ngành: nhập `7480201`, phương thức THPT; so các trường và mở một ngành tương tự từ G3.
-3. Xếp nguyện vọng: bấm “Dùng ví dụ mẫu”, chỉ xác suất đỗ từng nguyện vọng và lý do thứ tự đề xuất.
+1. Mở bản xuất EduRadar, xem hai mốc ngày. Tại Theo trường, mở BKA ở năm mới nhất rồi chuyển sang 2022.
+2. Theo ngành, nhập mã ngành trong hình minh họa, chuyển sang 2023 rồi trở lại năm mới nhất để mở gợi ý từ G3.
+3. Xếp nguyện vọng, mở hồ sơ mẫu và xem lịch sử đến năm năm của chương trình có dữ liệu. Đọc giải thích thứ tự đề xuất.
 4. Tư vấn chọn ngành: “Xem lại hồ sơ mẫu”, giải thích trọng số RIASEC/MBTI và khả năng trúng tuyển.
 5. Mạng SNA: G2 2026, đọc thẻ định nghĩa; tìm “Võ Trường Toản”, bấm nút xem betweenness; lọc cộng đồng y dược; chuyển G4 để giải thích mũi tên, authority và PageRank.
-6. Độ phủ dữ liệu: phễu 76.726 → 71.011, cách gán mã ngành, trường/năm thiếu.
+6. Độ phủ dữ liệu, đối chiếu phễu 100.204 → 94.440 và hai cột 2022–2023.
 
 # Chương 7. Kết luận
 
@@ -1695,7 +1709,7 @@ Các khối ngành tách rõ, giữa các khối có rất ít cạnh: khối ki
 
 ## 7.2. Hạn chế
 
-Dữ liệu điểm đến từ một trang tổng hợp nên có thể kế thừa sai sót của nguồn. Thang điểm một phần là suy luận; dòng có cờ và 631 dòng trùng khoá khác điểm chưa được phân xử. Tỉ lệ 97,33% dòng có mã ngành là độ phủ ánh xạ, chưa phải độ chính xác đã đo; kết quả kiểm 20 dòng còn để người thực hiện điền.
+Dữ liệu điểm đến từ một trang tổng hợp nên có thể kế thừa sai sót của nguồn. Thang điểm một phần là suy luận; dòng có cờ và 639 dòng trùng khoá khác điểm chưa được phân xử. Tỉ lệ 97,70% dòng có mã ngành là độ phủ ánh xạ, chưa phải độ chính xác đã đo; kết quả kiểm 20 dòng còn để người thực hiện điền.
 
 Phép chiếu Jaccard làm mất thông tin của mạng hai phía và tạo khối Jaccard = 1 ở ngành hiếm (nguyên nhân localization của eigenvector). Đường đi tính không trọng số, giới hạn trên LCC. Chưa kiểm định thế giới nhỏ với mô hình null; ước lượng power-law chưa so với phân bố thay thế (log-normal, mũ cắt). Louvain là heuristic; GN dừng ở 40 cộng đồng. Dự đoán liên kết lưu theo tên ngành nên có nguy cơ nhập nhằng tên–mã.
 
@@ -1735,7 +1749,8 @@ pipeline/dean.py        Bóc dữ kiện đề án theo heading
 pipeline/tuition_import.py  Nhập học phí bổ sung và overrides
 data/eduradar.db        DB sinh tại máy (không commit)
 sna/build.py            Dựng bốn mạng, tính độ đo, xuất GEXF
-data/network/           summary.csv, metrics/, gexf/, fig/ (sinh tại máy)
+data/network/           Kết quả mạng chính 2024–2026
+data/network_2022_2023/  Kết quả mạng bổ sung 2022–2023
 webapp/                 FastAPI và HTML/JS tĩnh
 site/                   Bản tĩnh công khai tại https://diemthidaihoc.com
 scripts/                Xuất site, dựng báo cáo, kiểm tra và chụp ảnh
@@ -1756,6 +1771,7 @@ uv sync --locked
 .venv/Scripts/python.exe -m pipeline.tuition_import
 .venv/Scripts/python.exe -m pipeline.dean
 .venv/Scripts/python.exe -m sna.build
+.venv/Scripts/python.exe -m sna.build --years 2022 2023 --out data/network_2022_2023
 .venv/Scripts/python.exe scripts/export_static.py
 # Chạy bản FastAPI hoặc bản tĩnh:
 .venv/Scripts/python.exe -m uvicorn webapp.main:app --port 8000
@@ -1775,304 +1791,306 @@ Hai lệnh chạy web là hai lựa chọn phục vụ tương ứng; dừng ti�
 
 ## A.3. Số record sạch theo từng trường
 
-Bảng A.1. Toàn bộ 292 mã trường; giá trị 0 biểu diễn chưa có dòng điểm trong năm ở mẫu thu thập. Tổng của ba cột năm là 71.011.
+**Bảng A.1. Số record của 294 trường. Số 0 biểu diễn năm chưa có điểm thu thập được**
 
-| Trường (mã) | 2024 | 2025 | 2026 | Tổng |
-| --- | --- | --- | --- | --- |
-| Học Viện An Ninh Nhân Dân (ANH) | 22 | 26 | 16 | 64 |
-| Trường Đại Học An Ninh Nhân Dân (ANS) | 19 | 20 | 4 | 43 |
-| Đại Học Bách Khoa Hà Nội (BKA) | 192 | 325 | 287 | 804 |
-| Trường Đại học Y Dược Buôn Ma Thuột (BMU) | 12 | 16 | 28 | 56 |
-| Học Viện Biên Phòng (BPH) | 12 | 40 | 30 | 82 |
-| Học Viện Công Nghệ Bưu Chính Viễn Thông (BVH) | 88 | 252 | 351 | 691 |
-| Học Viện Công Nghệ Bưu Chính Viễn Thông (Cơ sở TP.HCM) (BVS) | 59 | 117 | 162 | 338 |
-| Trường Đại Học Bà Rịa – Vũng Tàu (BVU) | 152 | 188 | 180 | 520 |
-| Trường Đại học Công nghiệp và Thương mại Hà Nội (CCM) | 22 | 22 | 33 | 77 |
-| Trường Đại học Nghệ An (CEA) | 30 | 80 | 73 | 183 |
-| Trường Đại Học CMC (CMC) | 40 | 42 | 100 | 182 |
-| Học Viện Cảnh Sát Nhân Dân (CSH) | 15 | 16 | 4 | 35 |
-| Trường Đại Học Cảnh Sát Nhân Dân (CSS) | 19 | 20 | 4 | 43 |
-| Trường Đại Học Đông Á (DAD) | 214 | 228 | 883 | 1325 |
-| Trường Đại Học Bình Dương (DBD) | 52 | 52 | 37 | 141 |
-| Trường Đại học Nông Lâm Bắc Giang (DBG) | 53 | 40 | 60 | 153 |
-| Trường Đại Học Quốc Tế Bắc Hà (DBH) | 16 | 0 | 0 | 16 |
-| Trường Đại Học Bạc Liêu (DBL) | 34 | 44 | 58 | 136 |
-| Trường Đại học Intracom (DCA) | 14 | 0 | 68 | 82 |
-| Trường Đại Học Công Nghệ Đồng Nai (DCD) | 44 | 75 | 66 | 185 |
-| Trường Sĩ Quan Đặc Công (DCH) | 5 | 6 | 20 | 31 |
-| Trường Đại Học Cửu Long (DCL) | 61 | 76 | 126 | 263 |
-| Đại Học Công Nghiệp Hà Nội (DCN) | 195 | 179 | 222 | 596 |
-| Trường Đại Học Công Nghệ và Quản Lý Hữu Nghị (DCQ) | 30 | 34 | 34 | 98 |
-| Trường Đại Học Công Thương TPHCM (DCT) | 136 | 153 | 176 | 465 |
-| Trường Đại học Công nghiệp Vinh (DCV) | 12 | 8 | 6 | 26 |
-| Trường Đại Học Công Nghệ Đông Á (DDA) | 105 | 0 | 0 | 105 |
-| Trường Đại Học Thành Đông (DDB) | 50 | 0 | 58 | 108 |
-| Trường Đại Học Ngoại Ngữ Đà Nẵng (DDF) | 39 | 63 | 24 | 126 |
-| Trường Đại Học Bách Khoa Đà Nẵng (DDK) | 124 | 163 | 133 | 420 |
-| Trường Đại Học Điện Lực (DDL) | 57 | 96 | 114 | 267 |
-| Trường Đại Học Công Nghiệp Quảng Ninh (DDM) | 18 | 22 | 60 | 100 |
-| Trường Đại Học Đại Nam (DDN) | 78 | 84 | 146 | 308 |
-| Phân Hiệu Đại Học Đà Nẵng tại Kon Tum (DDP) | 13 | 29 | 17 | 59 |
-| Trường Đại Học Kinh Tế – Đại Học Đà Nẵng (DDQ) | 57 | 70 | 55 | 182 |
-| Trường Đại Học Sư Phạm - Đại Học Đà Nẵng (DDS) | 81 | 100 | 112 | 293 |
-| Đại Học Duy Tân (DDT) | 205 | 290 | 351 | 846 |
-| Trường Đại Học Đông Đô (DDU) | 36 | 60 | 102 | 198 |
-| Viện nghiên cứu và đào tạo Việt Anh - Đại học Đà Nẵng (DDV) | 6 | 24 | 0 | 30 |
-| Trường Y Dược Đà Nẵng (DDY) | 7 | 11 | 11 | 29 |
-| Trường Đại học Luật Huế (DHA) | 4 | 4 | 4 | 12 |
-| Khoa Giáo Dục Thể Chất Huế (DHC) | 2 | 2 | 2 | 6 |
-| Trường Du Lịch - Đại Học Huế (DHD) | 21 | 14 | 28 | 63 |
-| Khoa Kỹ thuật và Công nghệ - Đại học Huế (DHE) | 18 | 21 | 40 | 79 |
-| Trường Đại Học Ngoại Ngữ Huế (DHF) | 33 | 24 | 52 | 109 |
-| Khoa Quốc tế - Đại học Huế (DHI) | 9 | 8 | 9 | 26 |
-| Trường Đại Học Kinh Tế - Đại Học Huế (DHK) | 43 | 42 | 88 | 173 |
-| Trường Đại Học Nông Lâm Huế (DHL) | 43 | 40 | 76 | 159 |
-| Trường Đại Học Nghệ Thuật Huế (DHN) | 12 | 12 | 12 | 36 |
-| Phân Hiệu Đại Học Huế tại Quảng Trị (DHQ) | 10 | 6 | 0 | 16 |
-| Trường Đại Học Sư Phạm Huế (DHS) | 97 | 88 | 170 | 355 |
-| Trường Đại Học Khoa Học Huế (DHT) | 76 | 102 | 144 | 322 |
-| Trường Đại học Hùng Vương TPHCM (DHV) | 38 | 57 | 92 | 187 |
-| Trường Đại Học Y Dược Huế (DHY) | 14 | 11 | 34 | 59 |
-| Trường Đại Học Kinh Tế Kỹ Thuật Bình Dương (DKB) | 51 | 54 | 80 | 185 |
-| Trường Đại học Công Nghệ TPHCM (DKC) | 189 | 244 | 312 | 745 |
-| Trường Đại Học Dược Hà Nội (DKH) | 13 | 14 | 17 | 44 |
-| Trường Đại Học Kinh Tế Kỹ Thuật Công Nghiệp (DKK) | 192 | 200 | 196 | 588 |
-| Trường Đại học Kiểm Sát  (DKS) | 64 | 54 | 76 | 194 |
-| Trường Đại Học Hải Dương (DKT) | 50 | 91 | 128 | 269 |
-| Trường Đại Học Kỹ Thuật Y Tế Hải Dương (DKY) | 24 | 25 | 25 | 74 |
-| Trường Đại Học Kinh Tế Công Nghiệp Long An (DLA) | 24 | 27 | 27 | 78 |
-| Trường Đại Học Lạc Hồng (DLH) | 25 | 104 | 113 | 242 |
-| Trường Đại Học Lao Động – Xã Hội (Cơ sở II) (DLS) | 22 | 14 | 98 | 134 |
-| Trường Đại Học Lao Động – Xã Hội (DLX) | 30 | 18 | 196 | 244 |
-| Trường Đại Học Tài Chính Marketing (DMS) | 181 | 88 | 136 | 405 |
-| Trường Đại học Tài Nguyên và Môi Trường Hà Nội (DMT) | 86 | 70 | 108 | 264 |
-| Trường Đại Học Hoa Lư (DNB) | 14 | 13 | 13 | 40 |
-| Trường Đại học Nam Cần Thơ (DNC) | 87 | 180 | 199 | 466 |
-| Học Viện Khoa Học Quân Sự - Hệ Dân sự (DNH) | 0 | 3 | 9 | 12 |
-| Trường Đại Học Ngoại Ngữ Tin Học TPHCM (DNT) | 76 | 69 | 115 | 260 |
-| Trường Đại Học Đồng Nai (DNU) | 15 | 24 | 35 | 74 |
-| Trường Đại Học Phan Châu Trinh (DPC) | 18 | 42 | 35 | 95 |
-| Trường Đại Học Phương Đông (DPD) | 50 | 64 | 146 | 260 |
-| Trường Đại Học Phạm Văn Đồng (DPQ) | 28 | 28 | 54 | 110 |
-| Trường Đại Học Phan Thiết (DPT) | 45 | 45 | 48 | 138 |
-| Trường Đại Học Phú Xuân (DPX) | 9 | 12 | 45 | 66 |
-| Trường Đại Học Phú Yên (DPY) | 18 | 24 | 21 | 63 |
-| Trường Đại Học Quảng Bình (DQB) | 26 | 131 | 116 | 273 |
-| Học Viện Kỹ Thuật Quân Sự - Hệ Dân sự (DQH) | 0 | 32 | 61 | 93 |
-| Trường Đại Học Kinh Doanh và Công Nghệ Hà Nội (DQK) | 52 | 90 | 94 | 236 |
-| Trường Đại Học Quy Nhơn (DQN) | 181 | 399 | 286 | 866 |
-| Trường Đại Học Quang Trung (DQT) | 39 | 30 | 0 | 69 |
-| Trường Đại Học Quảng Nam (DQU) | 26 | 60 | 56 | 142 |
-| Trường Đại Học Sân Khấu Điện Ảnh TPHCM (DSD) | 0 | 0 | 4 | 4 |
-| Trường Đại Học Công Nghệ Sài Gòn (DSG) | 40 | 54 | 80 | 174 |
-| Trường Đại học Sư phạm Kỹ thuật - Đại học Đà Nẵng (DSK) | 50 | 92 | 25 | 167 |
-| Trường Đại Học Thái Bình (DTB) | 50 | 20 | 40 | 110 |
-| Trường Đại học Công Nghệ Thông Tin và Truyền Thông Thái Nguyên (DTC) | 48 | 75 | 99 | 222 |
-| Trường Đại Học Tây Đô (DTD) | 73 | 100 | 145 | 318 |
-| Trường Đại học Kinh tế và Quản trị kinh doanh Thái Nguyên (DTE) | 38 | 84 | 203 | 325 |
-| Trường Ngoại Ngữ Thái Nguyên (DTF) | 10 | 16 | 15 | 41 |
-| Phân hiệu Đại học Thái Nguyên tại Hà Giang (DTG) | 14 | 15 | 0 | 29 |
-| Trường Đại Học Kỹ Thuật Công Nghiệp Thái Nguyên (DTK) | 47 | 78 | 116 | 241 |
-| Trường Đại Học Thăng Long (DTL) | 62 | 176 | 169 | 407 |
-| Trường Đại học Tài Nguyên và Môi Trường TPHCM (DTM) | 57 | 187 | 100 | 344 |
-| Trường Đại Học Nông Lâm Thái Nguyên (DTN) | 46 | 75 | 69 | 190 |
-| Phân Hiệu Đại Học Thái Nguyên Tại Lào Cai (DTP) | 20 | 32 | 0 | 52 |
-| Khoa Quốc Tế - Đại Học Thái Nguyên (DTQ) | 12 | 42 | 104 | 158 |
-| Đại Học Sư Phạm Thái Nguyên (DTS) | 71 | 139 | 127 | 337 |
-| Trường Đại Học Tôn Đức Thắng (DTT) | 517 | 598 | 1139 | 2254 |
-| Trường Đại Học Lương Thế Vinh (DTV) | 20 | 22 | 22 | 64 |
-| Trường Đại Học Y Dược Thái Nguyên (DTY) | 18 | 36 | 45 | 99 |
-| Trường Đại Học Khoa Học Thái Nguyên (DTZ) | 66 | 186 | 280 | 532 |
-| Trường Đại Học Kinh tế công nghệ Thái Nguyên (DVB) | 17 | 46 | 44 | 107 |
-| Trường Đại Học Văn Hóa, Thể Thao Và Du Lịch Thanh Hóa (DVD) | 126 | 120 | 0 | 246 |
-| Trường Đại Học Văn Hiến (DVH) | 214 | 127 | 130 | 471 |
-| Trường Đại Học Văn Lang (DVL) | 178 | 227 | 448 | 853 |
-| Trường Đại Học Trưng Vương (DVP) | 28 | 32 | 34 | 94 |
-| Đại Học Trà Vinh (DVT) | 178 | 313 | 144 | 635 |
-| Trường Đại Học Yersin Đà Lạt (DYD) | 80 | 68 | 51 | 199 |
-| Học Viện Quân Y - Hệ Dân sự (DYH) | 0 | 6 | 12 | 18 |
-| Trường Đại Học Quốc Tế Miền Đông (EIU) | 30 | 30 | 30 | 90 |
-| Trường Đại Học Hòa Bình (ETU) | 47 | 42 | 59 | 148 |
-| Trường Đại Học Tài Chính Ngân Hàng Hà Nội (FBU) | 9 | 30 | 36 | 75 |
-| Trường Đại Học FPT (FPT) | 7 | 0 | 16 | 23 |
-| Trường Đại Học Gia Định (GDU) | 59 | 75 | 87 | 221 |
-| Trường Đại Học Giao Thông Vận Tải (GHA) | 117 | 139 | 175 | 431 |
-| Trường Đại Học Sư Phạm Nghệ Thuật Trung Ương (GNT) | 17 | 27 | 38 | 82 |
-| Trường Đại Học Giao Thông Vận Tải (Cơ sở 2) (GSA) | 47 | 72 | 79 | 198 |
-| Trường Đại học Công nghệ Giao thông vận tải (GTA) | 99 | 336 | 338 | 773 |
-| Học viện Báo chí và Tuyên truyền (HBT) | 218 | 165 | 98 | 481 |
-| Học Viện Chính Trị Công An Nhân Dân (HCA) | 8 | 8 | 8 | 24 |
-| Học viện Kỹ thuật và Công nghệ an ninh (Phía Bắc) (HCB) | 4 | 14 | 18 | 36 |
-| Học Viện Hành Chính và Quản trị công (HCH) | 149 | 203 | 184 | 536 |
-| Học viện Kỹ thuật và Công nghệ an ninh (Phía Nam) (HCN) | 4 | 14 | 14 | 32 |
-| Học Viện Chính Sách và Phát Triển (HCP) | 80 | 81 | 225 | 386 |
-| Học Viện Hành Chính Và Quản Trị Công (phía Nam) (HCS) | 32 | 82 | 0 | 114 |
-| Trường Đại Học Hồng Đức (HDT) | 217 | 208 | 254 | 679 |
-| Học Viện Hậu Cần - Hệ Quân sự (HEH) | 20 | 24 | 20 | 64 |
-| Học Viện Hậu Cần - Hệ Dân sự (HFH) | 0 | 9 | 30 | 39 |
-| Trường Sĩ Quan Phòng Hóa (HGH) | 8 | 6 | 8 | 22 |
-| Trường Đại Học Hàng Hải Việt Nam (HHA) | 281 | 868 | 699 | 1848 |
-| Học Viện Hàng không Việt Nam (HHK) | 76 | 196 | 245 | 517 |
-| Trường Đại Học Hà Tĩnh (HHT) | 30 | 109 | 158 | 297 |
-| Trường Đại Học Quốc Tế Hồng Bàng (HIU) | 151 | 320 | 405 | 876 |
-| Trường Đại Học Hạ Long (HLU) | 46 | 93 | 64 | 203 |
-| Trường Đại học Thủ Đô Hà Nội (HNM) | 78 | 122 | 58 | 258 |
-| Học Viện Phụ Nữ Việt Nam (HPN) | 52 | 63 | 184 | 299 |
-| Trường Đại học Quản lý và Công nghệ Hải Phòng (HPU) | 18 | 12 | 28 | 58 |
-| Học Viện Hải Quân (HQH) | 12 | 10 | 20 | 42 |
-| Học Viện Ngoại Giao (HQT) | 56 | 33 | 41 | 130 |
-| Trường Đại Học Hoa Sen (HSU) | 128 | 186 | 186 | 500 |
-| Học viện Tòa án (HTA) | 32 | 8 | 16 | 56 |
-| Học Viện Tài chính (HTC) | 42 | 68 | 103 | 213 |
-| Học Viện Thanh Thiếu Niên Việt Nam (HTN) | 20 | 24 | 22 | 66 |
-| Học viện Tài chính - Phân hiệu Hưng Yên (HTY) | 21 | 21 | 32 | 74 |
-| Học Viện Âm Nhạc Huế (HVA) | 0 | 0 | 12 | 12 |
-| Học viện cán bộ TPHCM (HVC) | 10 | 20 | 15 | 45 |
-| Học Viện Dân Tộc (HVD) | 2 | 2 | 2 | 6 |
-| Học Viện Nông Nghiệp Việt Nam (HVN) | 36 | 38 | 46 | 120 |
-| Học Viện Quản Lý Giáo Dục (HVQ) | 12 | 35 | 42 | 89 |
-| Học Viện Y Dược Học Cổ Truyền Việt Nam (HYD) | 6 | 3 | 3 | 12 |
-| Trường Đại Học Công Nghiệp TPHCM (IUH) | 189 | 198 | 273 | 660 |
-| Trường Đại học Kỹ Thuật Công Nghệ Cần Thơ (KCC) | 44 | 66 | 88 | 198 |
-| Trường Đại Học Khoa Học Và Công Nghệ Hà Nội (KCN) | 16 | 60 | 60 | 136 |
-| Trường Sĩ Quan Không Quân - Hệ Đại học (KGH) | 14 | 9 | 21 | 44 |
-| Đại Học Kinh Tế Quốc Dân (KHA) | 460 | 529 | 937 | 1926 |
-| Học Viện Kỹ Thuật Mật Mã (KMA) | 4 | 4 | 20 | 28 |
-| Học Viện Kỹ Thuật Quân Sự - Hệ Quân sự (KQH) | 12 | 14 | 31 | 57 |
-| Đại Học Kinh Tế TPHCM (KSA) | 222 | 177 | 164 | 563 |
-| Đại học Kinh Tế TPHCM - Phân hiệu Vĩnh Long (KSV) | 60 | 90 | 45 | 195 |
-| Trường Đại Học Kiến Trúc Hà Nội (KTA) | 35 | 38 | 30 | 103 |
-| Trường Đại Học Kiến Trúc Đà Nẵng (KTD) | 56 | 32 | 37 | 125 |
-| Trường Đại Học Kiến Trúc TPHCM (KTS) | 55 | 58 | 44 | 157 |
-| Trường Sĩ Quan Lục Quân 1 - Đại học Trần Quốc Tuấn (LAH) | 4 | 16 | 10 | 30 |
-| Trường Sĩ Quan Lục Quân 2 - Đại học Nguyễn Huệ (LBH) | 16 | 12 | 41 | 69 |
-| Trường Sĩ Quan Chính Trị - Đại Học Chính Trị (LCH) | 24 | 17 | 35 | 76 |
-| Trường Đại Học Công Đoàn (LDA) | 17 | 27 | 65 | 109 |
-| Phân hiệu Đại học Lâm nghiệp tỉnh Gia Lai (LNA) | 12 | 0 | 0 | 12 |
-| Trường Đại Học Lâm nghiệp (LNH) | 54 | 112 | 134 | 300 |
-| Phân hiệu Đại Học Lâm nghiệp tại Đồng Nai (LNS) | 41 | 30 | 44 | 115 |
-| Trường Đại Học Luật Hà Nội (LPH) | 62 | 32 | 26 | 120 |
-| Trường Đại Học Luật TPHCM (LPS) | 37 | 120 | 210 | 367 |
-| Trường Đại Học Mở TPHCM (MBS) | 171 | 183 | 335 | 689 |
-| Trường Đại Học Mỏ Địa Chất (MDA) | 83 | 188 | 204 | 475 |
-| Trường Đại Học Mở Hà Nội (MHN) | 48 | 49 | 67 | 164 |
-| Trường Đại học Công nghệ Miền Đông (MIT) | 75 | 57 | 0 | 132 |
-| Trường Đại Học Mỹ Thuật Công Nghiệp (MTC) | 0 | 7 | 7 | 14 |
-| Trường Đại Học Mỹ Thuật Việt Nam (MTH) | 0 | 5 | 6 | 11 |
-| Trường Đại Học Mỹ Thuật TPHCM (MTS) | 0 | 5 | 10 | 15 |
-| Trường Đại Học Xây Dựng Miền Tây (MTU) | 18 | 27 | 32 | 77 |
-| Học Viện Ngân Hàng (Phân Viện Bắc Ninh) (NHB) | 12 | 16 | 36 | 64 |
-| Trường Đại Học Hà Nội (NHF) | 172 | 54 | 58 | 284 |
-| Học Viện Ngân Hàng (NHH) | 120 | 181 | 247 | 548 |
-| Học Viện Ngân Hàng (Phân Viện Phú Yên) (NHP) | 6 | 15 | 45 | 66 |
-| Trường Đại Học Ngân Hàng TPHCM (NHS) | 44 | 57 | 76 | 177 |
-| Phân hiệu Đại học Nông Lâm TPHCM tại Gia Lai (NLG) | 24 | 24 | 0 | 48 |
-| Phân hiệu Đại học Nông Lâm TPHCM tại Ninh Thuận (NLN) | 20 | 42 | 28 | 90 |
-| Trường Đại Học Nông Lâm TPHCM (NLS) | 129 | 288 | 220 | 637 |
-| Học Viện Khoa Học Quân Sự - Hệ Quân sự (NQH) | 36 | 30 | 24 | 90 |
-| Trường Đại học Ngoại thương (NTH) | 278 | 184 | 372 | 834 |
-| Trường Đại học Ngoại thương (Cơ sở II) (NTS) | 50 | 52 | 55 | 157 |
-| Trường Đại Học Nguyễn Tất Thành (NTT) | 252 | 286 | 341 | 879 |
-| Trường Đại Học Nguyễn Trãi (NTU) | 22 | 28 | 28 | 78 |
-| Nhạc Viện TPHCM (NVS) | 0 | 0 | 7 | 7 |
-| Trường Sĩ Quan Pháo Binh (PBH) | 8 | 6 | 8 | 22 |
-| Học viện Phòng cháy chữa cháy và Cứu nạn cứu hộ (PCH) | 4 | 4 | 8 | 16 |
-| Học viện Phòng cháy chữa cháy và cứu nạn cứu hộ (phía Nam) (PCS) | 4 | 4 | 4 | 12 |
-| Đại Học Phenikaa (PKA) | 220 | 320 | 510 | 1050 |
-| Học Viện Phòng Không – Không Quân (PKH) | 8 | 14 | 20 | 42 |
-| Trường Đại Học Dầu Khí Việt Nam (PVU) | 36 | 15 | 30 | 81 |
-| Trường Quản Trị và Kinh Doanh - ĐHQG Hà Nội (QHD) | 14 | 18 | 18 | 50 |
-| Trường Đại Học Kinh Tế - ĐHQG Hà Nội (QHE) | 19 | 18 | 18 | 55 |
-| Trường Đại Học Ngoại Ngữ - ĐH Quốc gia Hà Nội (QHF) | 122 | 58 | 48 | 228 |
-| Trường Đại Học Công Nghệ – Đại Học Quốc Gia Hà Nội (QHI) | 53 | 60 | 80 | 193 |
-| Trường Khoa học liên ngành và Nghệ thuật Hà Nội (QHK) | 68 | 41 | 30 | 139 |
-| Trường Đại học Luật – ĐHQG Hà Nội (QHL) | 32 | 12 | 9 | 53 |
-| Trường Quốc Tế  - ĐHQG Hà Nội (QHQ) | 58 | 28 | 42 | 128 |
-| Trường Đại Học Giáo Dục - ĐHQG Hà Nội (QHS) | 20 | 22 | 42 | 84 |
-| Trường Đại Học Khoa Học Tự Nhiên Hà Nội (QHT) | 102 | 140 | 112 | 354 |
-| Trường Đại Học Khoa Học Xã Hội và Nhân Văn Hà Nội (QHX) | 203 | 219 | 87 | 509 |
-| Trường Đại học Y Dược - ĐHQG Hà Nội (QHY) | 12 | 36 | 18 | 66 |
-| Trường Đại Học An Giang (QSA) | 111 | 170 | 43 | 324 |
-| Trường Đại Học Bách Khoa HCM (QSB) | 88 | 64 | 73 | 225 |
-| Trường Đại Học Công Nghệ Thông Tin - ĐHQG TPHCM (QSC) | 26 | 84 | 38 | 148 |
-| Trường Đại học Kinh Tế Luật TPHCM (QSK) | 182 | 205 | 38 | 425 |
-| Phân hiệu Đại học Quốc gia TPHCM tại Bến Tre (QSP) | 6 | 0 | 0 | 6 |
-| Trường Đại Học Quốc Tế - ĐHQG TPHCM (QSQ) | 131 | 30 | 38 | 199 |
-| Trường Đại Học Khoa Học Tự Nhiên TPHCM (QST) | 126 | 294 | 78 | 498 |
-| Trường Đại Học Khoa Học Xã Hội và Nhân Văn TPHCM (QSX) | 363 | 409 | 162 | 934 |
-| Trường Đại học Khoa học sức khỏe TPHCM (QSY) | 35 | 15 | 5 | 55 |
-| Trường Đại học Sao Đỏ (SDU) | 70 | 60 | 105 | 235 |
-| Trường Đại Học Sài Gòn (SGD) | 142 | 241 | 235 | 618 |
-| Trường Đại học Quốc Tế Sài Gòn (SIU) | 56 | 42 | 42 | 140 |
-| Trường Đại Học Sân Khấu Điện Ảnh Hà Nội (SKD) | 0 | 27 | 25 | 52 |
-| Trường Đại Học Sư Phạm Kỹ Thuật Hưng Yên (SKH) | 62 | 119 | 142 | 323 |
-| Trường Đại Học Sư Phạm Kỹ Thuật Nam Định (SKN) | 64 | 80 | 84 | 228 |
-| Trường Đại Học Sư Phạm Kỹ Thuật Vinh (SKV) | 31 | 56 | 84 | 171 |
-| Trường Sĩ Quan Công Binh - Hệ Quân sự - Đại học Ngô Quyền (SNH) | 8 | 0 | 0 | 8 |
-| Trường Đại Học Sư Phạm Hà Nội 2 (SP2) | 103 | 149 | 82 | 334 |
-| Trường Đại Học Đồng Tháp (SPD) | 129 | 438 | 213 | 780 |
-| Trường Đại Học Sư Phạm Hà Nội (SPH) | 138 | 141 | 165 | 444 |
-| Trường Đại Học Công nghệ Kỹ thuật TP HCM (SPK) | 648 | 526 | 243 | 1417 |
-| Trường Đại Học Sư Phạm TPHCM (SPS) | 133 | 524 | 426 | 1083 |
-| Trường Đại Học Sư Phạm Thể Dục Thể Thao TPHCM (STS) | 2 | 6 | 6 | 14 |
-| Trường Đại Học Thái Bình Dương (TBD) | 75 | 48 | 138 | 261 |
-| Đại Học Cần Thơ (TCT) | 309 | 363 | 381 | 1053 |
-| Trường Sĩ Quan Thông Tin - Hệ Dân Sự - Đại Học Thông Tin Liên Lạc (TCU) | 0 | 6 | 20 | 26 |
-| Trường Đại Học Thể Dục Thể Thao Bắc Ninh (TDB) | 6 | 8 | 8 | 22 |
-| Trường Đại học Thành Đô (TDD) | 13 | 28 | 56 | 97 |
-| Trường Đại Học Sư Phạm Thể Dục Thể Thao Hà Nội (TDH) | 6 | 4 | 8 | 18 |
-| Trường Đại Học Đà Lạt (TDL) | 120 | 160 | 155 | 435 |
-| Trường Đại học Thủ Dầu Một (TDM) | 146 | 151 | 189 | 486 |
-| Trường Đại Học Thể Dục Thể Thao TPHCM (TDS) | 6 | 8 | 8 | 22 |
-| Trường Đại Học Vinh (TDV) | 251 | 204 | 228 | 683 |
-| Trường Sĩ Quan Tăng - Thiết Giáp (TGH) | 8 | 6 | 20 | 34 |
-| Trường Đại Học Hải Phòng (THP) | 41 | 205 | 251 | 497 |
-| Trường Đại học Y khoa Tokyo Việt Nam (THU) | 4 | 12 | 16 | 32 |
-| Trường Đại Học Hùng Vương (THV) | 40 | 69 | 58 | 167 |
-| Trường Đại học Kiên Giang (TKG) | 75 | 93 | 112 | 280 |
-| Trường Đại Học Thủy Lợi (TLA) | 96 | 103 | 109 | 308 |
-| Trường Đại Học Thủy Lợi (Cơ sở 2) (TLS) | 14 | 34 | 40 | 88 |
-| Trường Đại Học Thương Mại (TMU) | 264 | 225 | 407 | 896 |
-| Trường Đại học Tân Trào (TQU) | 26 | 22 | 38 | 86 |
-| Trường Đại Học Nha Trang (TSN) | 135 | 178 | 468 | 781 |
-| Trường Đại Học Tây Bắc (TTB) | 50 | 74 | 134 | 258 |
-| Trường Đại Học Thể Dục Thể Thao Đà Nẵng (TTD) | 7 | 10 | 8 | 25 |
-| Trường Đại Học Tiền Giang (TTG) | 43 | 64 | 97 | 204 |
-| Trường Sĩ Quan Thông Tin - Hệ Quân sự - Đại Học Thông Tin Liên Lạc (TTH) | 8 | 6 | 20 | 34 |
-| Trường Đại Học Tây Nguyên (TTN) | 110 | 108 | 151 | 369 |
-| Trường Đại học Tân Tạo (TTU) | 10 | 40 | 0 | 50 |
-| Trường Đại Học Y Khoa Phạm Ngọc Thạch (TYS) | 12 | 12 | 14 | 38 |
-| Trường Đại Học Kinh Tế Tài Chính TPHCM (UEF) | 144 | 242 | 168 | 554 |
-| Trường Đại học Tài Chính - Marketing - Phân hiệu Quảng Ngãi (UFA) | 10 | 20 | 20 | 50 |
-| Trường Đại Học Kinh Bắc (UKB) | 17 | 0 | 0 | 17 |
-| Trường Đại học Khánh Hòa (UKH) | 45 | 51 | 63 | 159 |
-| Trường Đại học Quản lý và công nghệ TPHCM (UMT) | 24 | 27 | 40 | 91 |
-| Trường Đại Học Giao Thông Vận Tải TPHCM (UTH) | 117 | 55 | 64 | 236 |
-| Trường Đại Học Việt Đức (VGU) | 18 | 33 | 130 | 181 |
-| Trường Đại Học Công Nghiệp Việt - Hung (VHD) | 16 | 26 | 126 | 168 |
-| Trường Đại Học Văn Hóa Hà Nội (VHH) | 111 | 81 | 42 | 234 |
-| Trường Đại Học Văn Hóa TPHCM (VHS) | 28 | 28 | 30 | 86 |
-| Trường Đại học Việt Nhật - ĐHQG Hà Nội (VJU) | 36 | 45 | 45 | 126 |
-| Trường Đại học Công nghệ Thông tin và Truyền thông Việt Hàn - Đại học Đà Nẵng (VKU) | 48 | 76 | 44 | 168 |
-| Trường Đại học Công nghệ kỹ thuật Vĩnh Long (VLU) | 150 | 105 | 109 | 364 |
-| Trường Sĩ Quan Kĩ Thuật Quân Sự -  Hệ Quân sự - Đại Học Trần Đại Nghĩa (VPH) | 0 | 0 | 8 | 8 |
-| Trường Đại Học Võ Trường Toản (VTT) | 28 | 0 | 32 | 60 |
-| Trường Đại Học Công Nghiệp Việt Trì (VUI) | 28 | 52 | 72 | 152 |
-| Trường Đại Học Xây Dựng Hà Nội (XDA) | 168 | 273 | 192 | 633 |
-| Phân hiệu Đại học Xây dựng miền Trung tại Đà Nẵng (XDN) | 13 | 38 | 52 | 103 |
-| Trường Đại Học Xây Dựng Miền Trung (XDT) | 75 | 47 | 104 | 226 |
-| Trường Đại Học Y Dược Cần Thơ (YCT) | 12 | 15 | 28 | 55 |
-| Trường Đại Học Điều Dưỡng Nam Định (YDD) | 6 | 9 | 9 | 24 |
-| Trường Đại học Kỹ thuật Y Dược Đà Nẵng (YDN) | 17 | 25 | 44 | 86 |
-| Đại Học Y Dược TPHCM (YDS) | 32 | 32 | 36 | 100 |
-| Trường Đại Học Y Hà Nội (YHB) | 28 | 22 | 35 | 85 |
-| Trường Đại Học Y Khoa Vinh (YKV) | 8 | 9 | 9 | 26 |
-| Trường Đại Học Y Dược Hải Phòng (YPB) | 17 | 14 | 14 | 45 |
-| Học Viện Quân Y - Hệ Quân sự (YQH) | 30 | 24 | 40 | 94 |
-| Trường Đại Học Y Dược Thái Bình (YTB) | 6 | 6 | 12 | 24 |
-| Trường Đại Học Y Tế Công Cộng (YTC) | 12 | 11 | 11 | 34 |
+| Trường (mã) | 2022 | 2023 | 2024 | 2025 | 2026 | Tổng |
+| --- | --- | --- | --- | --- | --- | --- |
+| Học Viện An Ninh Nhân Dân (ANH) | 38 | 14 | 22 | 26 | 16 | 116 |
+| Trường Đại Học An Ninh Nhân Dân (ANS) | 35 | 10 | 19 | 20 | 4 | 88 |
+| Đại Học Bách Khoa Hà Nội (BKA) | 115 | 124 | 192 | 325 | 287 | 1043 |
+| Trường Đại học Y Dược Buôn Ma Thuột (BMU) | 12 | 12 | 12 | 16 | 28 | 80 |
+| Học Viện Biên Phòng (BPH) | 15 | 12 | 12 | 40 | 30 | 109 |
+| Học Viện Công Nghệ Bưu Chính Viễn Thông (BVH) | 46 | 56 | 88 | 252 | 351 | 793 |
+| Học Viện Công Nghệ Bưu Chính Viễn Thông (Cơ sở TP.HCM) (BVS) | 32 | 31 | 59 | 117 | 162 | 401 |
+| Trường Đại Học Bà Rịa – Vũng Tàu (BVU) | 69 | 48 | 152 | 188 | 180 | 637 |
+| Trường Đại học Công nghiệp và Thương mại Hà Nội (CCM) | 24 | 27 | 22 | 22 | 33 | 128 |
+| Trường Đại học Nghệ An (CEA) | 14 | 22 | 30 | 80 | 73 | 219 |
+| Trường Đại Học CMC (CMC) | 5 | 12 | 40 | 42 | 100 | 199 |
+| Học Viện Cảnh Sát Nhân Dân (CSH) | 29 | 8 | 15 | 16 | 4 | 72 |
+| Trường Đại Học Cảnh Sát Nhân Dân (CSS) | 36 | 10 | 19 | 20 | 4 | 89 |
+| Trường Đại Học Đông Á (DAD) | 34 | 268 | 214 | 228 | 883 | 1627 |
+| Trường Đại Học Bình Dương (DBD) | 51 | 46 | 52 | 52 | 37 | 238 |
+| Trường Đại học Nông Lâm Bắc Giang (DBG) | 39 | 45 | 53 | 40 | 60 | 237 |
+| Trường Đại Học Quốc Tế Bắc Hà (DBH) | 16 | 16 | 16 | 0 | 0 | 48 |
+| Trường Đại Học Bạc Liêu (DBL) | 33 | 30 | 34 | 44 | 58 | 199 |
+| Trường Đại học Intracom (DCA) | 4 | 9 | 14 | 0 | 68 | 95 |
+| Trường Đại Học Công Nghệ Đồng Nai (DCD) | 30 | 30 | 44 | 75 | 66 | 245 |
+| Trường Sĩ Quan Đặc Công (DCH) | 2 | 2 | 5 | 6 | 20 | 35 |
+| Trường Đại Học Cửu Long (DCL) | 27 | 51 | 61 | 76 | 126 | 341 |
+| Đại Học Công Nghiệp Hà Nội (DCN) | 103 | 125 | 195 | 179 | 222 | 824 |
+| Trường Đại Học Công Nghệ và Quản Lý Hữu Nghị (DCQ) | 32 | 32 | 30 | 34 | 34 | 162 |
+| Trường Đại Học Công Thương TPHCM (DCT) | 128 | 99 | 136 | 153 | 176 | 692 |
+| Trường Đại học Công nghiệp Vinh (DCV) | 16 | 16 | 12 | 8 | 6 | 58 |
+| Trường Đại Học Công Nghệ Đông Á (DDA) | 0 | 17 | 105 | 0 | 0 | 122 |
+| Trường Đại Học Thành Đông (DDB) | 46 | 50 | 50 | 0 | 58 | 204 |
+| Trường Đại Học Ngoại Ngữ Đà Nẵng (DDF) | 18 | 40 | 39 | 63 | 24 | 184 |
+| Trường Đại Học Bách Khoa Đà Nẵng (DDK) | 67 | 120 | 124 | 163 | 133 | 607 |
+| Trường Đại Học Điện Lực (DDL) | 38 | 57 | 57 | 96 | 114 | 362 |
+| Trường Đại Học Công Nghiệp Quảng Ninh (DDM) | 22 | 22 | 18 | 22 | 60 | 144 |
+| Trường Đại Học Đại Nam (DDN) | 42 | 48 | 78 | 84 | 146 | 398 |
+| Phân Hiệu Đại Học Đà Nẵng tại Kon Tum (DDP) | 8 | 13 | 13 | 29 | 17 | 80 |
+| Trường Đại Học Kinh Tế – Đại Học Đà Nẵng (DDQ) | 19 | 57 | 57 | 70 | 55 | 258 |
+| Trường Đại Học Sư Phạm - Đại Học Đà Nẵng (DDS) | 34 | 72 | 81 | 100 | 112 | 399 |
+| Đại Học Duy Tân (DDT) | 186 | 192 | 205 | 290 | 351 | 1224 |
+| Trường Đại Học Đông Đô (DDU) | 14 | 32 | 36 | 60 | 102 | 244 |
+| Viện nghiên cứu và đào tạo Việt Anh - Đại học Đà Nẵng (DDV) | 2 | 9 | 6 | 24 | 0 | 41 |
+| Trường Y Dược Đà Nẵng (DDY) | 4 | 6 | 7 | 11 | 11 | 39 |
+| Trường Đại học Luật Huế (DHA) | 2 | 4 | 4 | 4 | 4 | 18 |
+| Khoa Giáo Dục Thể Chất Huế (DHC) | 1 | 2 | 2 | 2 | 2 | 9 |
+| Trường Du Lịch - Đại Học Huế (DHD) | 7 | 14 | 21 | 14 | 28 | 84 |
+| Khoa Kỹ thuật và Công nghệ - Đại học Huế (DHE) | 6 | 12 | 18 | 21 | 40 | 97 |
+| Trường Đại Học Ngoại Ngữ Huế (DHF) | 11 | 22 | 33 | 24 | 52 | 142 |
+| Khoa Quốc tế - Đại học Huế (DHI) | 3 | 6 | 9 | 8 | 9 | 35 |
+| Trường Đại Học Kinh Tế - Đại Học Huế (DHK) | 21 | 32 | 43 | 42 | 88 | 226 |
+| Trường Đại Học Nông Lâm Huế (DHL) | 22 | 42 | 43 | 40 | 76 | 223 |
+| Trường Đại Học Nghệ Thuật Huế (DHN) | 6 | 12 | 12 | 12 | 12 | 54 |
+| Phân Hiệu Đại Học Huế tại Quảng Trị (DHQ) | 8 | 10 | 10 | 6 | 0 | 34 |
+| Trường Đại Học Sư Phạm Huế (DHS) | 27 | 48 | 97 | 88 | 170 | 430 |
+| Trường Đại Học Khoa Học Huế (DHT) | 23 | 46 | 76 | 102 | 144 | 391 |
+| Trường Đại học Hùng Vương TPHCM (DHV) | 33 | 33 | 38 | 57 | 92 | 253 |
+| Trường Đại Học Y Dược Huế (DHY) | 11 | 13 | 14 | 11 | 34 | 83 |
+| Trường Đại Học Kinh Tế Kỹ Thuật Bình Dương (DKB) | 42 | 48 | 51 | 54 | 80 | 275 |
+| Trường Đại học Công Nghệ TPHCM (DKC) | 177 | 177 | 189 | 244 | 312 | 1099 |
+| Trường Đại Học Dược Hà Nội (DKH) | 7 | 8 | 13 | 14 | 17 | 59 |
+| Trường Đại Học Kinh Tế Kỹ Thuật Công Nghiệp (DKK) | 80 | 184 | 192 | 200 | 196 | 852 |
+| Trường Đại học Kiểm Sát  (DKS) | 31 | 16 | 64 | 54 | 76 | 241 |
+| Trường Đại Học Hải Dương (DKT) | 18 | 38 | 50 | 91 | 128 | 325 |
+| Trường Đại Học Kỹ Thuật Y Tế Hải Dương (DKY) | 12 | 12 | 24 | 25 | 25 | 98 |
+| Trường Đại Học Kinh Tế Công Nghiệp Long An (DLA) | 33 | 24 | 24 | 27 | 27 | 135 |
+| Trường Đại Học Lạc Hồng (DLH) | 60 | 69 | 25 | 104 | 113 | 371 |
+| Trường Đại Học Lao Động – Xã Hội (Cơ sở II) (DLS) | 20 | 22 | 22 | 14 | 98 | 176 |
+| Trường Đại Học Lao Động – Xã Hội (DLX) | 31 | 30 | 30 | 18 | 196 | 305 |
+| Trường Đại Học Tài Chính Marketing (DMS) | 69 | 72 | 181 | 88 | 136 | 546 |
+| Trường Đại học Tài Nguyên và Môi Trường Hà Nội (DMT) | 89 | 73 | 86 | 70 | 108 | 426 |
+| Trường Đại Học Hoa Lư (DNB) | 16 | 20 | 14 | 13 | 13 | 76 |
+| Trường Đại học Nam Cần Thơ (DNC) | 74 | 77 | 87 | 180 | 199 | 617 |
+| Học Viện Khoa Học Quân Sự - Hệ Dân sự (DNH) | 0 | 0 | 0 | 3 | 9 | 12 |
+| Trường Đại Học Ngoại Ngữ Tin Học TPHCM (DNT) | 37 | 100 | 76 | 69 | 115 | 397 |
+| Trường Đại Học Đồng Nai (DNU) | 9 | 18 | 15 | 24 | 35 | 101 |
+| Trường Đại học Nội vụ Hà Nội (DNV) | 121 | 0 | 0 | 0 | 0 | 121 |
+| Trường Đại Học Phan Châu Trinh (DPC) | 15 | 15 | 18 | 42 | 35 | 125 |
+| Trường Đại Học Phương Đông (DPD) | 35 | 47 | 50 | 64 | 146 | 342 |
+| Trường Đại Học Phạm Văn Đồng (DPQ) | 19 | 16 | 28 | 28 | 54 | 145 |
+| Trường Đại Học Phan Thiết (DPT) | 54 | 48 | 45 | 45 | 48 | 240 |
+| Trường Đại Học Phú Xuân (DPX) | 18 | 13 | 9 | 12 | 45 | 97 |
+| Trường Đại Học Phú Yên (DPY) | 13 | 13 | 18 | 24 | 21 | 89 |
+| Trường Đại Học Quảng Bình (DQB) | 14 | 13 | 26 | 131 | 116 | 300 |
+| Học Viện Kỹ Thuật Quân Sự - Hệ Dân sự (DQH) | 0 | 0 | 0 | 32 | 61 | 93 |
+| Trường Đại Học Kinh Doanh và Công Nghệ Hà Nội (DQK) | 23 | 52 | 52 | 90 | 94 | 311 |
+| Trường Đại Học Quy Nhơn (DQN) | 147 | 144 | 181 | 399 | 286 | 1157 |
+| Trường Đại Học Quang Trung (DQT) | 13 | 39 | 39 | 30 | 0 | 121 |
+| Trường Đại Học Quảng Nam (DQU) | 16 | 22 | 26 | 60 | 56 | 180 |
+| Trường Đại Học Sân Khấu Điện Ảnh TPHCM (DSD) | 0 | 0 | 0 | 0 | 4 | 4 |
+| Trường Đại Học Công Nghệ Sài Gòn (DSG) | 24 | 24 | 40 | 54 | 80 | 222 |
+| Trường Đại học Sư phạm Kỹ thuật - Đại học Đà Nẵng (DSK) | 16 | 38 | 50 | 92 | 25 | 221 |
+| Trường Đại Học Thái Bình (DTB) | 8 | 8 | 50 | 20 | 40 | 126 |
+| Trường Đại học Công Nghệ Thông Tin và Truyền Thông Thái Nguyên (DTC) | 102 | 48 | 48 | 75 | 99 | 372 |
+| Trường Đại Học Tây Đô (DTD) | 81 | 79 | 73 | 100 | 145 | 478 |
+| Trường Đại học Kinh tế và Quản trị kinh doanh Thái Nguyên (DTE) | 48 | 48 | 38 | 84 | 203 | 421 |
+| Trường Ngoại Ngữ Thái Nguyên (DTF) | 10 | 10 | 10 | 16 | 15 | 61 |
+| Phân hiệu Đại học Thái Nguyên tại Hà Giang (DTG) | 0 | 6 | 14 | 15 | 0 | 35 |
+| Trường Đại Học Kỹ Thuật Công Nghiệp Thái Nguyên (DTK) | 21 | 46 | 47 | 78 | 116 | 308 |
+| Trường Đại Học Thăng Long (DTL) | 41 | 87 | 62 | 176 | 169 | 535 |
+| Trường Đại học Tài Nguyên và Môi Trường TPHCM (DTM) | 18 | 19 | 57 | 187 | 100 | 381 |
+| Trường Đại Học Nông Lâm Thái Nguyên (DTN) | 69 | 60 | 46 | 75 | 69 | 319 |
+| Phân Hiệu Đại Học Thái Nguyên Tại Lào Cai (DTP) | 19 | 20 | 20 | 32 | 0 | 91 |
+| Khoa Quốc Tế - Đại Học Thái Nguyên (DTQ) | 12 | 8 | 12 | 42 | 104 | 178 |
+| Đại Học Sư Phạm Thái Nguyên (DTS) | 50 | 48 | 71 | 139 | 127 | 435 |
+| Trường Đại Học Tôn Đức Thắng (DTT) | 258 | 235 | 517 | 598 | 1139 | 2747 |
+| Trường Đại Học Lương Thế Vinh (DTV) | 0 | 0 | 20 | 22 | 22 | 64 |
+| Trường Đại Học Y Dược Thái Nguyên (DTY) | 14 | 14 | 18 | 36 | 45 | 127 |
+| Trường Đại Học Khoa Học Thái Nguyên (DTZ) | 69 | 68 | 66 | 186 | 280 | 669 |
+| Trường Đại Học Kinh tế công nghệ Thái Nguyên (DVB) | 0 | 18 | 17 | 46 | 44 | 125 |
+| Trường Đại Học Văn Hóa, Thể Thao Và Du Lịch Thanh Hóa (DVD) | 18 | 39 | 126 | 120 | 0 | 303 |
+| Trường Đại Học Văn Hiến (DVH) | 89 | 96 | 214 | 127 | 130 | 656 |
+| Trường Đại Học Văn Lang (DVL) | 122 | 123 | 178 | 227 | 448 | 1098 |
+| Trường Đại Học Trưng Vương (DVP) | 14 | 28 | 28 | 32 | 34 | 136 |
+| Đại Học Trà Vinh (DVT) | 149 | 124 | 178 | 313 | 144 | 908 |
+| Trường Đại Học Công Nghệ Vạn Xuân (DVX) | 16 | 0 | 0 | 0 | 0 | 16 |
+| Trường Đại Học Yersin Đà Lạt (DYD) | 42 | 77 | 80 | 68 | 51 | 318 |
+| Học Viện Quân Y - Hệ Dân sự (DYH) | 0 | 0 | 0 | 6 | 12 | 18 |
+| Trường Đại Học Quốc Tế Miền Đông (EIU) | 21 | 24 | 30 | 30 | 30 | 135 |
+| Trường Đại Học Hòa Bình (ETU) | 18 | 32 | 47 | 42 | 59 | 198 |
+| Trường Đại Học Tài Chính Ngân Hàng Hà Nội (FBU) | 16 | 8 | 9 | 30 | 36 | 99 |
+| Trường Đại Học FPT (FPT) | 0 | 0 | 7 | 0 | 16 | 23 |
+| Trường Đại Học Gia Định (GDU) | 66 | 60 | 59 | 75 | 87 | 347 |
+| Trường Đại Học Giao Thông Vận Tải (GHA) | 78 | 87 | 117 | 139 | 175 | 596 |
+| Trường Đại Học Sư Phạm Nghệ Thuật Trung Ương (GNT) | 17 | 0 | 17 | 27 | 38 | 99 |
+| Trường Đại Học Giao Thông Vận Tải (Cơ sở 2) (GSA) | 18 | 46 | 47 | 72 | 79 | 262 |
+| Trường Đại học Công nghệ Giao thông vận tải (GTA) | 92 | 93 | 99 | 336 | 338 | 958 |
+| Học viện Báo chí và Tuyên truyền (HBT) | 133 | 145 | 218 | 165 | 98 | 759 |
+| Học Viện Chính Trị Công An Nhân Dân (HCA) | 15 | 4 | 8 | 8 | 8 | 43 |
+| Học viện Kỹ thuật và Công nghệ an ninh (Phía Bắc) (HCB) | 4 | 4 | 4 | 14 | 18 | 44 |
+| Học Viện Hành Chính và Quản trị công (HCH) | 0 | 55 | 149 | 203 | 184 | 591 |
+| Học viện Kỹ thuật và Công nghệ an ninh (Phía Nam) (HCN) | 4 | 4 | 4 | 14 | 14 | 40 |
+| Học Viện Chính Sách và Phát Triển (HCP) | 40 | 48 | 80 | 81 | 225 | 474 |
+| Học Viện Hành Chính Và Quản Trị Công (phía Nam) (HCS) | 0 | 0 | 32 | 82 | 0 | 114 |
+| Trường Đại Học Hồng Đức (HDT) | 34 | 80 | 217 | 208 | 254 | 793 |
+| Học Viện Hậu Cần - Hệ Quân sự (HEH) | 5 | 5 | 20 | 24 | 20 | 74 |
+| Học Viện Hậu Cần - Hệ Dân sự (HFH) | 0 | 0 | 0 | 9 | 30 | 39 |
+| Trường Sĩ Quan Phòng Hóa (HGH) | 2 | 2 | 8 | 6 | 8 | 26 |
+| Trường Đại Học Hàng Hải Việt Nam (HHA) | 79 | 79 | 281 | 868 | 699 | 2006 |
+| Học Viện Hàng không Việt Nam (HHK) | 29 | 60 | 76 | 196 | 245 | 606 |
+| Trường Đại Học Hà Tĩnh (HHT) | 30 | 30 | 30 | 109 | 158 | 357 |
+| Trường Đại Học Quốc Tế Hồng Bàng (HIU) | 38 | 156 | 151 | 320 | 405 | 1070 |
+| Trường Đại Học Hạ Long (HLU) | 16 | 0 | 46 | 93 | 64 | 219 |
+| Trường Đại học Thủ Đô Hà Nội (HNM) | 48 | 55 | 78 | 122 | 58 | 361 |
+| Học Viện Phụ Nữ Việt Nam (HPN) | 34 | 31 | 52 | 63 | 184 | 364 |
+| Trường Đại học Quản lý và Công nghệ Hải Phòng (HPU) | 14 | 12 | 18 | 12 | 28 | 84 |
+| Học Viện Hải Quân (HQH) | 2 | 2 | 12 | 10 | 20 | 46 |
+| Học Viện Ngoại Giao (HQT) | 54 | 56 | 56 | 33 | 41 | 240 |
+| Trường Đại Học Hoa Sen (HSU) | 33 | 116 | 128 | 186 | 186 | 649 |
+| Học viện Tòa án (HTA) | 32 | 32 | 32 | 8 | 16 | 120 |
+| Học Viện Tài chính (HTC) | 39 | 52 | 42 | 68 | 103 | 304 |
+| Học Viện Thanh Thiếu Niên Việt Nam (HTN) | 7 | 14 | 20 | 24 | 22 | 87 |
+| Học viện Tài chính - Phân hiệu Hưng Yên (HTY) | 14 | 21 | 21 | 21 | 32 | 109 |
+| Học Viện Âm Nhạc Huế (HVA) | 0 | 0 | 0 | 0 | 12 | 12 |
+| Học viện cán bộ TPHCM (HVC) | 5 | 5 | 10 | 20 | 15 | 55 |
+| Học Viện Dân Tộc (HVD) | 2 | 2 | 2 | 2 | 2 | 10 |
+| Học Viện Nông Nghiệp Việt Nam (HVN) | 47 | 18 | 36 | 38 | 46 | 185 |
+| Học Viện Quản Lý Giáo Dục (HVQ) | 8 | 10 | 12 | 35 | 42 | 107 |
+| Học Viện Y Dược Học Cổ Truyền Việt Nam (HYD) | 3 | 6 | 6 | 3 | 3 | 21 |
+| Trường Đại Học Công Nghiệp TPHCM (IUH) | 195 | 193 | 189 | 198 | 273 | 1048 |
+| Trường Đại học Kỹ Thuật Công Nghệ Cần Thơ (KCC) | 66 | 66 | 44 | 66 | 88 | 330 |
+| Trường Đại Học Khoa Học Và Công Nghệ Hà Nội (KCN) | 15 | 15 | 16 | 60 | 60 | 166 |
+| Trường Sĩ Quan Không Quân - Hệ Đại học (KGH) | 1 | 1 | 14 | 9 | 21 | 46 |
+| Đại Học Kinh Tế Quốc Dân (KHA) | 78 | 240 | 460 | 529 | 937 | 2244 |
+| Học Viện Kỹ Thuật Mật Mã (KMA) | 5 | 4 | 4 | 4 | 20 | 37 |
+| Học Viện Kỹ Thuật Quân Sự - Hệ Quân sự (KQH) | 8 | 8 | 12 | 14 | 31 | 73 |
+| Đại Học Kinh Tế TPHCM (KSA) | 98 | 152 | 222 | 177 | 164 | 813 |
+| Đại học Kinh Tế TPHCM - Phân hiệu Vĩnh Long (KSV) | 11 | 44 | 60 | 90 | 45 | 250 |
+| Trường Đại Học Kiến Trúc Hà Nội (KTA) | 34 | 34 | 35 | 38 | 30 | 171 |
+| Trường Đại Học Kiến Trúc Đà Nẵng (KTD) | 35 | 48 | 56 | 32 | 37 | 208 |
+| Trường Đại Học Kiến Trúc TPHCM (KTS) | 20 | 54 | 55 | 58 | 44 | 231 |
+| Trường Sĩ Quan Lục Quân 1 - Đại học Trần Quốc Tuấn (LAH) | 1 | 1 | 4 | 16 | 10 | 32 |
+| Trường Sĩ Quan Lục Quân 2 - Đại học Nguyễn Huệ (LBH) | 4 | 4 | 16 | 12 | 41 | 77 |
+| Trường Sĩ Quan Chính Trị - Đại Học Chính Trị (LCH) | 7 | 9 | 24 | 17 | 35 | 92 |
+| Trường Đại Học Công Đoàn (LDA) | 11 | 15 | 17 | 27 | 65 | 135 |
+| Phân hiệu Đại học Lâm nghiệp tỉnh Gia Lai (LNA) | 0 | 12 | 12 | 0 | 0 | 24 |
+| Trường Đại Học Lâm nghiệp (LNH) | 0 | 50 | 54 | 112 | 134 | 350 |
+| Phân hiệu Đại Học Lâm nghiệp tại Đồng Nai (LNS) | 26 | 30 | 41 | 30 | 44 | 171 |
+| Trường Đại Học Luật Hà Nội (LPH) | 16 | 26 | 62 | 32 | 26 | 162 |
+| Trường Đại Học Luật TPHCM (LPS) | 15 | 19 | 37 | 120 | 210 | 401 |
+| Trường Đại Học Mở TPHCM (MBS) | 38 | 61 | 171 | 183 | 335 | 788 |
+| Trường Đại Học Mỏ Địa Chất (MDA) | 108 | 100 | 83 | 188 | 204 | 683 |
+| Trường Đại Học Mở Hà Nội (MHN) | 27 | 29 | 48 | 49 | 67 | 220 |
+| Trường Đại học Công nghệ Miền Đông (MIT) | 48 | 66 | 75 | 57 | 0 | 246 |
+| Trường Đại Học Mỹ Thuật Công Nghiệp (MTC) | 7 | 7 | 0 | 7 | 7 | 28 |
+| Trường Đại Học Mỹ Thuật Việt Nam (MTH) | 6 | 0 | 0 | 5 | 6 | 17 |
+| Trường Đại Học Mỹ Thuật TPHCM (MTS) | 0 | 0 | 0 | 5 | 10 | 15 |
+| Trường Đại Học Xây Dựng Miền Tây (MTU) | 16 | 16 | 18 | 27 | 32 | 109 |
+| Học Viện Ngân Hàng (Phân Viện Bắc Ninh) (NHB) | 3 | 9 | 12 | 16 | 36 | 76 |
+| Trường Đại Học Hà Nội (NHF) | 25 | 61 | 172 | 54 | 58 | 370 |
+| Học Viện Ngân Hàng (NHH) | 38 | 75 | 120 | 181 | 247 | 661 |
+| Học Viện Ngân Hàng (Phân Viện Phú Yên) (NHP) | 4 | 6 | 6 | 15 | 45 | 76 |
+| Trường Đại Học Ngân Hàng TPHCM (NHS) | 9 | 18 | 44 | 57 | 76 | 204 |
+| Phân hiệu Đại học Nông Lâm TPHCM tại Gia Lai (NLG) | 8 | 24 | 24 | 24 | 0 | 80 |
+| Phân hiệu Đại học Nông Lâm TPHCM tại Ninh Thuận (NLN) | 11 | 21 | 20 | 42 | 28 | 122 |
+| Trường Đại Học Nông Lâm TPHCM (NLS) | 120 | 125 | 129 | 288 | 220 | 882 |
+| Học Viện Khoa Học Quân Sự - Hệ Quân sự (NQH) | 14 | 16 | 36 | 30 | 24 | 120 |
+| Trường Đại học Ngoại thương (NTH) | 15 | 33 | 278 | 184 | 372 | 882 |
+| Trường Đại học Ngoại thương (Cơ sở II) (NTS) | 4 | 11 | 50 | 52 | 55 | 172 |
+| Trường Đại Học Nguyễn Tất Thành (NTT) | 196 | 208 | 252 | 286 | 341 | 1283 |
+| Trường Đại Học Nguyễn Trãi (NTU) | 20 | 16 | 22 | 28 | 28 | 114 |
+| Nhạc Viện TPHCM (NVS) | 7 | 0 | 0 | 0 | 7 | 14 |
+| Trường Sĩ Quan Pháo Binh (PBH) | 2 | 2 | 8 | 6 | 8 | 26 |
+| Học viện Phòng cháy chữa cháy và Cứu nạn cứu hộ (PCH) | 4 | 4 | 4 | 4 | 8 | 24 |
+| Học viện Phòng cháy chữa cháy và cứu nạn cứu hộ (phía Nam) (PCS) | 4 | 4 | 4 | 4 | 4 | 20 |
+| Đại Học Phenikaa (PKA) | 143 | 102 | 220 | 320 | 510 | 1295 |
+| Học Viện Phòng Không – Không Quân (PKH) | 4 | 2 | 8 | 14 | 20 | 48 |
+| Trường Đại Học Dầu Khí Việt Nam (PVU) | 0 | 12 | 36 | 15 | 30 | 93 |
+| Trường Quản Trị và Kinh Doanh - ĐHQG Hà Nội (QHD) | 4 | 4 | 14 | 18 | 18 | 58 |
+| Trường Đại Học Kinh Tế - ĐHQG Hà Nội (QHE) | 12 | 6 | 19 | 18 | 18 | 73 |
+| Trường Đại Học Ngoại Ngữ - ĐH Quốc gia Hà Nội (QHF) | 14 | 40 | 122 | 58 | 48 | 282 |
+| Trường Đại Học Công Nghệ – Đại Học Quốc Gia Hà Nội (QHI) | 34 | 34 | 53 | 60 | 80 | 261 |
+| Trường Khoa học liên ngành và Nghệ thuật Hà Nội (QHK) | 4 | 34 | 68 | 41 | 30 | 177 |
+| Trường Đại học Luật – ĐHQG Hà Nội (QHL) | 13 | 9 | 32 | 12 | 9 | 75 |
+| Trường Quốc Tế  - ĐHQG Hà Nội (QHQ) | 12 | 12 | 58 | 28 | 42 | 152 |
+| Trường Đại Học Giáo Dục - ĐHQG Hà Nội (QHS) | 5 | 15 | 20 | 22 | 42 | 104 |
+| Trường Đại Học Khoa Học Tự Nhiên Hà Nội (QHT) | 54 | 56 | 102 | 140 | 112 | 464 |
+| Trường Đại Học Khoa Học Xã Hội và Nhân Văn Hà Nội (QHX) | 184 | 138 | 203 | 219 | 87 | 831 |
+| Trường Đại học Y Dược - ĐHQG Hà Nội (QHY) | 12 | 6 | 12 | 36 | 18 | 84 |
+| Trường Đại Học An Giang (QSA) | 64 | 105 | 111 | 170 | 43 | 493 |
+| Trường Đại Học Bách Khoa HCM (QSB) | 82 | 82 | 88 | 64 | 73 | 389 |
+| Trường Đại Học Công Nghệ Thông Tin - ĐHQG TPHCM (QSC) | 26 | 28 | 26 | 84 | 38 | 202 |
+| Trường Đại học Kinh Tế Luật TPHCM (QSK) | 96 | 84 | 182 | 205 | 38 | 605 |
+| Phân hiệu Đại học Quốc gia TPHCM tại Bến Tre (QSP) | 0 | 2 | 6 | 0 | 0 | 8 |
+| Trường Đại Học Quốc Tế - ĐHQG TPHCM (QSQ) | 42 | 98 | 131 | 30 | 38 | 339 |
+| Trường Đại Học Khoa Học Tự Nhiên TPHCM (QST) | 52 | 54 | 126 | 294 | 78 | 604 |
+| Trường Đại Học Khoa Học Xã Hội và Nhân Văn TPHCM (QSX) | 125 | 125 | 363 | 409 | 162 | 1184 |
+| Trường Đại học Khoa học sức khỏe TPHCM (QSY) | 15 | 19 | 35 | 15 | 5 | 89 |
+| Trường Đại học Sao Đỏ (SDU) | 48 | 36 | 70 | 60 | 105 | 319 |
+| Trường Đại Học Sài Gòn (SGD) | 77 | 132 | 142 | 241 | 235 | 827 |
+| Trường Đại học Quốc Tế Sài Gòn (SIU) | 16 | 30 | 56 | 42 | 42 | 186 |
+| Trường Đại Học Sân Khấu Điện Ảnh Hà Nội (SKD) | 0 | 0 | 0 | 27 | 25 | 52 |
+| Trường Đại Học Sư Phạm Kỹ Thuật Hưng Yên (SKH) | 59 | 60 | 62 | 119 | 142 | 442 |
+| Trường Đại Học Sư Phạm Kỹ Thuật Nam Định (SKN) | 0 | 32 | 64 | 80 | 84 | 260 |
+| Trường Đại Học Sư Phạm Kỹ Thuật Vinh (SKV) | 29 | 0 | 31 | 56 | 84 | 200 |
+| Trường Sĩ Quan Công Binh - Hệ Quân sự - Đại học Ngô Quyền (SNH) | 2 | 2 | 8 | 0 | 0 | 12 |
+| Trường Đại Học Sư Phạm Hà Nội 2 (SP2) | 64 | 89 | 103 | 149 | 82 | 487 |
+| Trường Đại Học Đồng Tháp (SPD) | 91 | 109 | 129 | 438 | 213 | 980 |
+| Trường Đại Học Sư Phạm Hà Nội (SPH) | 73 | 130 | 138 | 141 | 165 | 647 |
+| Trường Đại Học Công nghệ Kỹ thuật TP HCM (SPK) | 228 | 231 | 648 | 526 | 243 | 1876 |
+| Trường Đại Học Sư Phạm TPHCM (SPS) | 70 | 110 | 133 | 524 | 426 | 1263 |
+| Trường Đại Học Sư Phạm Thể Dục Thể Thao TPHCM (STS) | 2 | 0 | 2 | 6 | 6 | 16 |
+| Trường Đại Học Thái Bình Dương (TBD) | 24 | 39 | 75 | 48 | 138 | 324 |
+| Đại Học Cần Thơ (TCT) | 185 | 205 | 309 | 363 | 381 | 1443 |
+| Trường Sĩ Quan Thông Tin - Hệ Dân Sự - Đại Học Thông Tin Liên Lạc (TCU) | 0 | 0 | 0 | 6 | 20 | 26 |
+| Trường Đại Học Thể Dục Thể Thao Bắc Ninh (TDB) | 8 | 3 | 6 | 8 | 8 | 33 |
+| Trường Đại học Thành Đô (TDD) | 12 | 24 | 13 | 28 | 56 | 133 |
+| Trường Đại Học Sư Phạm Thể Dục Thể Thao Hà Nội (TDH) | 4 | 0 | 6 | 4 | 8 | 22 |
+| Trường Đại Học Đà Lạt (TDL) | 123 | 123 | 120 | 160 | 155 | 681 |
+| Trường Đại học Thủ Dầu Một (TDM) | 138 | 105 | 146 | 151 | 189 | 729 |
+| Trường Đại Học Thể Dục Thể Thao TPHCM (TDS) | 0 | 8 | 6 | 8 | 8 | 30 |
+| Trường Đại Học Vinh (TDV) | 88 | 182 | 251 | 204 | 228 | 953 |
+| Trường Sĩ Quan Tăng - Thiết Giáp (TGH) | 2 | 2 | 8 | 6 | 20 | 38 |
+| Trường Đại Học Hải Phòng (THP) | 43 | 40 | 41 | 205 | 251 | 580 |
+| Trường Đại học Y khoa Tokyo Việt Nam (THU) | 4 | 4 | 4 | 12 | 16 | 40 |
+| Trường Đại Học Hùng Vương (THV) | 44 | 49 | 40 | 69 | 58 | 260 |
+| Trường Đại học Kiên Giang (TKG) | 60 | 66 | 75 | 93 | 112 | 406 |
+| Trường Đại Học Thủy Lợi (TLA) | 74 | 89 | 96 | 103 | 109 | 471 |
+| Trường Đại Học Thủy Lợi (Cơ sở 2) (TLS) | 0 | 0 | 14 | 34 | 40 | 88 |
+| Trường Đại Học Thương Mại (TMU) | 22 | 133 | 264 | 225 | 407 | 1051 |
+| Trường Đại học Tân Trào (TQU) | 40 | 32 | 26 | 22 | 38 | 158 |
+| Trường Đại Học Nha Trang (TSN) | 72 | 120 | 135 | 178 | 468 | 973 |
+| Trường Đại Học Tây Bắc (TTB) | 50 | 48 | 50 | 74 | 134 | 356 |
+| Trường Đại Học Thể Dục Thể Thao Đà Nẵng (TTD) | 5 | 0 | 7 | 10 | 8 | 30 |
+| Trường Đại Học Tiền Giang (TTG) | 48 | 36 | 43 | 64 | 97 | 288 |
+| Trường Sĩ Quan Thông Tin - Hệ Quân sự - Đại Học Thông Tin Liên Lạc (TTH) | 2 | 3 | 8 | 6 | 20 | 39 |
+| Trường Đại Học Tây Nguyên (TTN) | 113 | 104 | 110 | 108 | 151 | 586 |
+| Trường Đại học Tân Tạo (TTU) | 10 | 30 | 10 | 40 | 0 | 90 |
+| Trường Đại Học Y Khoa Phạm Ngọc Thạch (TYS) | 20 | 20 | 12 | 12 | 14 | 78 |
+| Trường Đại Học Kinh Tế Tài Chính TPHCM (UEF) | 105 | 99 | 144 | 242 | 168 | 758 |
+| Trường Đại học Tài Chính - Marketing - Phân hiệu Quảng Ngãi (UFA) | 10 | 16 | 10 | 20 | 20 | 76 |
+| Trường Đại Học Kinh Bắc (UKB) | 33 | 33 | 17 | 0 | 0 | 83 |
+| Trường Đại học Khánh Hòa (UKH) | 56 | 53 | 45 | 51 | 63 | 268 |
+| Trường Đại học Quản lý và công nghệ TPHCM (UMT) | 18 | 24 | 24 | 27 | 40 | 133 |
+| Trường Đại Học Giao Thông Vận Tải TPHCM (UTH) | 108 | 256 | 117 | 55 | 64 | 600 |
+| Trường Đại Học Việt Đức (VGU) | 14 | 14 | 18 | 33 | 130 | 209 |
+| Trường Đại Học Công Nghiệp Việt - Hung (VHD) | 16 | 16 | 16 | 26 | 126 | 200 |
+| Trường Đại Học Văn Hóa Hà Nội (VHH) | 72 | 72 | 111 | 81 | 42 | 378 |
+| Trường Đại Học Văn Hóa TPHCM (VHS) | 28 | 28 | 28 | 28 | 30 | 142 |
+| Trường Đại học Việt Nhật - ĐHQG Hà Nội (VJU) | 4 | 6 | 36 | 45 | 45 | 136 |
+| Trường Đại học Công nghệ Thông tin và Truyền thông Việt Hàn - Đại học Đà Nẵng (VKU) | 28 | 42 | 48 | 76 | 44 | 238 |
+| Trường Đại học Công nghệ kỹ thuật Vĩnh Long (VLU) | 34 | 156 | 150 | 105 | 109 | 554 |
+| Trường Sĩ Quan Kĩ Thuật Quân Sự -  Hệ Quân sự - Đại Học Trần Đại Nghĩa (VPH) | 0 | 0 | 0 | 0 | 8 | 8 |
+| Trường Đại Học Võ Trường Toản (VTT) | 20 | 10 | 28 | 0 | 32 | 90 |
+| Trường Đại Học Công Nghiệp Việt Trì (VUI) | 26 | 26 | 28 | 52 | 72 | 204 |
+| Trường Đại Học Xây Dựng Hà Nội (XDA) | 52 | 67 | 168 | 273 | 192 | 752 |
+| Phân hiệu Đại học Xây dựng miền Trung tại Đà Nẵng (XDN) | 0 | 16 | 13 | 38 | 52 | 119 |
+| Trường Đại Học Xây Dựng Miền Trung (XDT) | 32 | 64 | 75 | 47 | 104 | 322 |
+| Trường Đại Học Y Dược Cần Thơ (YCT) | 10 | 10 | 12 | 15 | 28 | 75 |
+| Trường Đại Học Điều Dưỡng Nam Định (YDD) | 2 | 6 | 6 | 9 | 9 | 32 |
+| Trường Đại học Kỹ thuật Y Dược Đà Nẵng (YDN) | 6 | 18 | 17 | 25 | 44 | 110 |
+| Đại Học Y Dược TPHCM (YDS) | 23 | 28 | 32 | 32 | 36 | 151 |
+| Trường Đại Học Y Hà Nội (YHB) | 13 | 16 | 28 | 22 | 35 | 114 |
+| Trường Đại Học Y Khoa Vinh (YKV) | 6 | 8 | 8 | 9 | 9 | 40 |
+| Trường Đại Học Y Dược Hải Phòng (YPB) | 10 | 10 | 17 | 14 | 14 | 65 |
+| Học Viện Quân Y - Hệ Quân sự (YQH) | 10 | 12 | 30 | 24 | 40 | 116 |
+| Trường Đại Học Y Dược Thái Bình (YTB) | 6 | 7 | 6 | 6 | 12 | 37 |
+| Trường Đại Học Y Tế Công Cộng (YTC) | 15 | 15 | 12 | 11 | 11 | 64 |
 
-Nguồn: `data/eduradar.db`, bảng `admissions` GROUP BY `uni_code`, `year`, ghép tên từ `universities`; script `scripts/report_data_evidence.py`.
+Nguồn: `data/eduradar.db`, đếm theo mã trường và năm, ghép tên từ bảng universities.
 
 # Phụ lục B. Từ điển dữ liệu bảng admissions
 

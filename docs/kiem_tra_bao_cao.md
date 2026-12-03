@@ -1,14 +1,14 @@
 # Kiểm tra báo cáo đồ án EduRadar
 
-Ngày kiểm: 21/11/2026 (UTC+7). Chạy `python scripts/check_report.py` để tái kiểm dữ liệu và cấu trúc.
+Ngày kiểm: 03/12/2026 (UTC+7). Chạy `python scripts/check_report.py` để tái kiểm dữ liệu và cấu trúc.
 
 ## 1. Đối chiếu yêu cầu đề bài
 
 | Yêu cầu | Mục | Bằng chứng và kết quả |
 | --- | --- | --- |
 | (1) | Chương 1 | Có bối cảnh, chủ đề, 5 câu hỏi nghiên cứu, phạm vi; trả lời ở Chương 7. |
-| (2) | 2.1–2.6, Phụ lục A–C | Có nguồn, crawl, định nghĩa record, làm sạch/chuẩn hoá, chất lượng; 71.011 > 20.000; Hình2.1–2.4. Thiếu lịch sử URL/ngày truy cập/robots của một số nguồn bổ trợ được ghi rõ, không bịa. |
-| (3) | 3.1–3.4 | Có 12 tiểu mục độ đo; bảng năm/top10; công thức, hàm, trọng số và giới hạn liên thông; xem bảng dưới. |
+| (2) | 2.1–2.6, Phụ lục A–C | Hai đợt thu thập, 94.440 dòng sạch và bảng dữ liệu 2022–2026. |
+| (3) | 3.1–3.5 | Có 12 tiểu mục độ đo; bảng năm/top10; công thức, hàm, trọng số và giới hạn liên thông; xem bảng dưới. |
 | (3') | 4.1–4.6 | Có Louvain, Girvan–Newman toàn đồ thị, HITS/PageRank, AA, độ nhạy, ứng dụng; AA 22,7% là 2024→2026, kèm hai kiểm chứng năm liền kề. |
 | (4) | Chương 5 | Có mạng NetworkX và hai hình Gephi (Hình 5.7–5.8), phân bố bậc CCDF log–log, top betweenness, scatter, độ nhạy, web tương tác. |
 | (5) | Chương 6 | URL https://diemthidaihoc.com; 6 tab; ảnh 1280px, 375px; đề án + học phí; kịch bản demo 6 bước. |
@@ -34,30 +34,38 @@ Các hình phân bố bậc (CCDF log–log + đường khớp power-law): Hình
 
 ## 3. Số quan trọng và nguồn đối chiếu
 
-| Chỉ tiêu | Đọc lại từ nguồn | Mốc trong báo cáo | Nguồn | Kết quả |
+| Chỉ tiêu | Đọc lại từ nguồn | Đối chiếu | Nguồn | Kết quả |
 | --- | --- | --- | --- | --- |
-| Dòng sạch | 71011 | 71011 | DB: admissions COUNT(*) | Khớp |
-| Trường có điểm | 292 | 292 | DB: admissions DISTINCT uni_code | Khớp |
-| Dòng map ngành | 69112 | 69112 | DB: admissions major_code NOT NULL | Khớp |
-| Dòng chưa map | 1899 | 1899 | DB: admissions major_code NULL | Khớp |
-| Mã ngành | 455 | 455 | DB: majors COUNT(*) | Khớp |
-| Lượt dòng–tổ hợp | 264630 | 264630 | DB: admission_combos COUNT(*) | Khớp |
-| Tổ hợp đang dùng | 385 | 385 | DB: admission_combos DISTINCT combo | Khớp |
-| Hạng VNUR gồm kế thừa | 149 | 149 | DB: universities vnur_rank | Khớp |
-| Học phí bộ đầu | 203 | 203 | DB: tuition COUNT(*) | Khớp |
-| Dòng năm 2024 | 18590 | 18590 | DB: admissions GROUP BY year | Khớp |
-| Dòng năm 2025 | 24234 | 24234 | DB: admissions GROUP BY year | Khớp |
-| Dòng năm 2026 | 28187 | 28187 | DB: admissions GROUP BY year | Khớp |
-| Cờ ok | 69893 | 69893 | DB: admissions GROUP BY flag | Khớp |
-| Cờ thang_khac_30 | 1113 | 1113 | DB: admissions GROUP BY flag | Khớp |
-| Cờ diem_thap_bat_thuong | 3 | 3 | DB: admissions GROUP BY flag | Khớp |
-| Cờ outlier | 2 | 2 | DB: admissions GROUP BY flag | Khớp |
-| ma_7_so | 56261 | 56261 | DB: admissions.match_how | Khớp |
-| dau_ten_chuan | 1182 | 1182 | DB: admissions.match_how | Khớp |
-| Tác vụ tải điểm | 921 | 921 | data/raw/fetch_log.csv: số dòng | Khớp |
-| Dòng thô | 76726 | 76726 | fetch_log.csv: SUM(rows) | Khớp |
-| Tác vụ rỗng | 88 | 88 | fetch_log.csv: rows=0 | Khớp |
-| Lỗi tác vụ | 0 | 0 | fetch_log.csv: error không rỗng | Khớp |
+| Bảng 2.3 | 2 | 2 | SQLite, fetch_log.csv hoặc summary.csv theo ghi chú dưới bảng | Khớp |
+| Bảng 2.5 | 15 | 15 | SQLite, fetch_log.csv hoặc summary.csv theo ghi chú dưới bảng | Khớp |
+| Bảng 2.6 | 10 | 10 | SQLite, fetch_log.csv hoặc summary.csv theo ghi chú dưới bảng | Khớp |
+| Bảng 2.11 | 8 | 8 | SQLite, fetch_log.csv hoặc summary.csv theo ghi chú dưới bảng | Khớp |
+| Bảng 2.14 | 4 | 4 | SQLite, fetch_log.csv hoặc summary.csv theo ghi chú dưới bảng | Khớp |
+| Bảng A.1 | 294 | 294 | SQLite, fetch_log.csv hoặc summary.csv theo ghi chú dưới bảng | Khớp |
+| Bảng 3.23 | 2 | 2 | SQLite, fetch_log.csv hoặc summary.csv theo ghi chú dưới bảng | Khớp |
+| Bảng 3.24 | 5 | 5 | SQLite, fetch_log.csv hoặc summary.csv theo ghi chú dưới bảng | Khớp |
+| Dòng thô | 100204 | 100204 | fetch_log.csv: lần tải cuối và quality_report.md | Khớp |
+| Trang còn lỗi | 0 | 0 | fetch_log.csv: lần tải cuối | Khớp |
+| Dòng sạch | 94440 | 94440 | SQLite và quality_report.md | Khớp |
+| Mẫu số ngành | 498 | 498 | SQLite: majors và admissions | Khớp |
+| Cờ Rỗng (ok) | 90.515 | 90.515 | SQLite: admissions GROUP BY flag và Bảng 2.13 | Khớp |
+| Cờ diem_thap_bat_thuong | 9 | 9 | SQLite: admissions GROUP BY flag và Bảng 2.13 | Khớp |
+| Cờ outlier | 7 | 7 | SQLite: admissions GROUP BY flag và Bảng 2.13 | Khớp |
+| Cờ quy_doi_suy_luan | 1.565 | 1.565 | SQLite: admissions GROUP BY flag và Bảng 2.13 | Khớp |
+| Cờ thang_khac_30 | 2.344 | 2.344 | SQLite: admissions GROUP BY flag và Bảng 2.13 | Khớp |
+| Map ngành: Chưa khớp | ['1.888', '2,00%'] | ['1.888', '2,00%'] | SQLite: admissions GROUP BY match_how và Bảng 2.9 | Khớp |
+| Map ngành: bo_ma_nguon | ['212', '0,22%'] | ['212', '0,22%'] | SQLite: admissions GROUP BY match_how và Bảng 2.9 | Khớp |
+| Map ngành: chua_ten_chuan | ['127', '0,13%'] | ['127', '0,13%'] | SQLite: admissions GROUP BY match_how và Bảng 2.9 | Khớp |
+| Map ngành: dau_ten_chuan | ['1.434', '1,52%'] | ['1.434', '1,52%'] | SQLite: admissions GROUP BY match_how và Bảng 2.9 | Khớp |
+| Map ngành: doi_ma_nguon | ['5', '0,01%'] | ['5', '0,01%'] | SQLite: admissions GROUP BY match_how và Bảng 2.9 | Khớp |
+| Map ngành: ma_7_so | ['76.932', '81,46%'] | ['76.932', '81,46%'] | SQLite: admissions GROUP BY match_how và Bảng 2.9 | Khớp |
+| Map ngành: ten_gan_dung | ['111', '0,12%'] | ['111', '0,12%'] | SQLite: admissions GROUP BY match_how và Bảng 2.9 | Khớp |
+| Map ngành: ten_khop | ['11.282', '11,95%'] | ['11.282', '11,95%'] | SQLite: admissions GROUP BY match_how và Bảng 2.9 | Khớp |
+| Map ngành: ten_tu_ma | ['15', '0,02%'] | ['15', '0,02%'] | SQLite: admissions GROUP BY match_how và Bảng 2.9 | Khớp |
+| Map ngành: thu_cong | ['2.363', '2,50%'] | ['2.363', '2,50%'] | SQLite: admissions GROUP BY match_how và Bảng 2.9 | Khớp |
+| Map ngành: thu_cong_bo | ['71', '0,08%'] | ['71', '0,08%'] | SQLite: admissions GROUP BY match_how và Bảng 2.9 | Khớp |
+| Map ngành: Có mã | ['92.269', '97,70%'] | ['92.269', '97,70%'] | SQLite: admissions GROUP BY match_how và Bảng 2.9 | Khớp |
+| Map ngành: Chưa có mã | ['2.171', '2,30%'] | ['2.171', '2,30%'] | SQLite: admissions GROUP BY match_how và Bảng 2.9 | Khớp |
 | Dòng summary | 12 | 12 | data/network/summary.csv: số dòng | Khớp |
 | g2_uni_uni 2026 nodes | 250.0 | 250 | summary.csv: network=g2_uni_uni, year=2026, nodes | Khớp |
 | g2_uni_uni 2026 edges | 2540.0 | 2540 | summary.csv: network=g2_uni_uni, year=2026, edges | Khớp |
@@ -68,39 +76,45 @@ Các hình phân bố bậc (CCDF log–log + đường khớp power-law): Hình
 | g4_competition 2026 edges | 9215.0 | 9215 | summary.csv: network=g4_competition, year=2026, edges | Khớp |
 | g4_competition 2026 spearman_authority_vs_avg_score | 0.2349 | 0.2349 | summary.csv: network=g4_competition, year=2026, spearman_authority_vs_avg_score | Khớp |
 | g4_competition 2026 spearman_pagerank_vs_avg_score | 0.6075 | 0.6075 | summary.csv: network=g4_competition, year=2026, spearman_pagerank_vs_avg_score | Khớp |
-| Đề án 267/292 | 267/292 | 267/292 | docs/TONG_KET_DU_LIEU.md | Khớp |
-| Học phí 285/292 | 285/292 | 285/292 | docs/TONG_KET_DU_LIEU.md | Khớp |
-| Hạng trực tiếp 95 | 95 hạng trực tiếp | 95 hạng trực tiếp | docs/TONG_KET_DU_LIEU.md | Khớp |
-| Hạng kế thừa 54 | 54 đơn vị kế thừa | 54 đơn vị kế thừa | docs/TONG_KET_DU_LIEU.md | Khớp |
 
-Các bảng top10 được xuất/đối chiếu từ metrics với tên trong DB; bảng292trường, mẫu20dòng và năm×phương thức được dựng từ DB. Tỉ lệ map là độ phủ, chưa phải độ chính xác. Kiểm số không đồng nghĩa kiểm chứng từng thông báo tuyển sinh gốc.
+Các bảng top10 được xuất/đối chiếu từ metrics với tên trong DB; bảng trường theo năm và bảng phương thức đối chiếu từng ô với SQLite. Tỉ lệ map là độ phủ, chưa phải độ chính xác. Kiểm số không đồng nghĩa kiểm chứng từng thông báo tuyển sinh gốc.
 
 ## 4. Kiểm cấu trúc và bản Word
 
 | Kiểm tra | Kết quả |
 | --- | --- |
+| Bảng 2.3 khớp từng ô | Đạt |
+| Bảng 2.5 khớp từng ô | Đạt |
+| Bảng 2.6 khớp từng ô | Đạt |
+| Bảng 2.11 khớp từng ô | Đạt |
+| Bảng 2.14 khớp từng ô | Đạt |
+| Bảng A.1 khớp từng ô | Đạt |
+| Bảng 3.23 khớp từng ô | Đạt |
+| Bảng 3.24 khớp từng ô | Đạt |
+| Dòng thô | Đạt |
+| Trang còn lỗi | Đạt |
 | Dòng sạch | Đạt |
-| Trường có điểm | Đạt |
-| Dòng map ngành | Đạt |
-| Dòng chưa map | Đạt |
-| Mã ngành | Đạt |
-| Lượt dòng–tổ hợp | Đạt |
-| Tổ hợp đang dùng | Đạt |
-| Hạng VNUR gồm kế thừa | Đạt |
-| Học phí bộ đầu | Đạt |
-| Dòng năm 2024 | Đạt |
-| Dòng năm 2025 | Đạt |
-| Dòng năm 2026 | Đạt |
-| Cờ ok | Đạt |
-| Cờ thang_khac_30 | Đạt |
+| Mẫu số ngành | Đạt |
+| Cờ Rỗng (ok) | Đạt |
 | Cờ diem_thap_bat_thuong | Đạt |
 | Cờ outlier | Đạt |
-| ma_7_so | Đạt |
-| dau_ten_chuan | Đạt |
-| Tác vụ tải điểm | Đạt |
-| Dòng thô | Đạt |
-| Tác vụ rỗng | Đạt |
-| Lỗi tác vụ | Đạt |
+| Cờ quy_doi_suy_luan | Đạt |
+| Cờ thang_khac_30 | Đạt |
+| Map ngành: Chưa khớp | Đạt |
+| Map ngành: bo_ma_nguon | Đạt |
+| Map ngành: chua_ten_chuan | Đạt |
+| Map ngành: dau_ten_chuan | Đạt |
+| Map ngành: doi_ma_nguon | Đạt |
+| Map ngành: ma_7_so | Đạt |
+| Map ngành: ten_gan_dung | Đạt |
+| Map ngành: ten_khop | Đạt |
+| Map ngành: ten_tu_ma | Đạt |
+| Map ngành: thu_cong | Đạt |
+| Map ngành: thu_cong_bo | Đạt |
+| Map ngành: Có mã | Đạt |
+| Map ngành: Chưa có mã | Đạt |
+| Phễu làm sạch khớp số còn lại | Đạt |
+| Số ngành theo hai phạm vi có trong báo cáo | Đạt |
 | Dòng summary | Đạt |
 | g2_uni_uni 2026 nodes | Đạt |
 | g2_uni_uni 2026 edges | Đạt |
@@ -111,14 +125,8 @@ Các bảng top10 được xuất/đối chiếu từ metrics với tên trong D
 | g4_competition 2026 edges | Đạt |
 | g4_competition 2026 spearman_authority_vs_avg_score | Đạt |
 | g4_competition 2026 spearman_pagerank_vs_avg_score | Đạt |
-| Đề án 267/292 | Đạt |
-| Học phí 285/292 | Đạt |
-| Hạng trực tiếp 95 | Đạt |
-| Hạng kế thừa 54 | Đạt |
-| Không còn số dòng cũ | Đạt |
 | Mọi hình nhúng tồn tại | Đạt |
 | Đủ 20 dòng kiểm tra | Đạt |
-| Có bảng đủ 292 trường | Đạt |
 | Độ đo Degree centrality và Degree distribution: mục/định nghĩa/công thức/bảng/diễn giải | Đạt |
 | Độ đo Betweenness centrality: mục/định nghĩa/công thức/bảng/diễn giải | Đạt |
 | Độ đo Closeness centrality: mục/định nghĩa/công thức/bảng/diễn giải | Đạt |
@@ -138,7 +146,7 @@ Các bảng top10 được xuất/đối chiếu từ metrics với tên trong D
 | Mọi chữ trong bảng kể cả hyperlink là 9pt | Đạt |
 | Phụ lục C khổ ngang | Đạt |
 
-Có 29 tham chiếu hình nhúng, 63 bảng Word và 93 công thức OMML. Bảng được kẻ ô, 100%vùng chữ, tiêu đề lặp; công thức không phải ảnh. Hai hình Gephi đã được nhúng ở mục 5.4.
+Có 29 tham chiếu hình nhúng, 64 bảng Word và 93 công thức OMML. Bảng được kẻ ô, 100%vùng chữ, tiêu đề lặp; công thức không phải ảnh. Hai hình Gephi đã được nhúng ở mục 5.4.
 
 ### Kiểm tra hiển thị
 
