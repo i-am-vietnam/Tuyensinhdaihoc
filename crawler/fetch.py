@@ -4,7 +4,7 @@ Chi dung thu vien chuan Python (khong can pip install).
 
 Cach chay (PowerShell, tai thu muc DiemThiDaiHoc):
     .venv\\Scripts\\python.exe -m crawler.fetch --limit 5      # thu 5 truong
-    .venv\\Scripts\\python.exe -m crawler.fetch                # tat ca truong dai hoc, 2024-2026
+    .venv\\Scripts\\python.exe -m crawler.fetch                # tat ca truong dai hoc, 2022-2026
     .venv\\Scripts\\python.exe -m crawler.fetch --blocks-only  # chi danh muc to hop
 
 Ket qua:
@@ -112,7 +112,7 @@ def load_blocks(force: bool = False):
 def main() -> int:
     global DELAY
     ap = argparse.ArgumentParser(description="Tai diem chuan tuyensinh247 (API JSON)")
-    ap.add_argument("--years", type=int, nargs="+", default=[2024, 2025, 2026])
+    ap.add_argument("--years", type=int, nargs="+", default=[2022, 2023, 2024, 2025, 2026])
     ap.add_argument("--limit", type=int, default=0, help="chi lay N truong dau (de thu)")
     ap.add_argument("--codes", default="", help="danh sach ma truong, VD: BKA,KHA,NTH")
     ap.add_argument("--include-colleges", action="store_true", help="lay ca cao dang")

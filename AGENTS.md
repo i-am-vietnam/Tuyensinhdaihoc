@@ -1,7 +1,8 @@
 # Quy tắc làm việc EduRadar V2 (cho người và AI)
 
-Mục tiêu: đồ án môn SNA — web tra cứu điểm chuẩn 2024–2026 + tư vấn theo điểm + phân tích mạng.
+Mục tiêu: đồ án môn SNA — web tra cứu điểm chuẩn 2022–2026 + tư vấn theo điểm + phân tích mạng.
 Hạn nộp khoảng 06/11/2026. Ưu tiên chạy được và đủ yêu cầu đề bài, không ưu tiên quy trình.
+Dữ liệu hiện có 94.440 dòng sạch và 498 mã ngành trên cả năm năm, trong đó 455 mã xuất hiện ở 2024–2026. Mạng chính và tab Mạng dùng 2024–2026.
 
 - Giao tiếp tiếng Việt. Giữ nguyên tên file, lệnh, đường dẫn.
 - Kiến trúc cố định, KHÔNG thêm tầng mới:

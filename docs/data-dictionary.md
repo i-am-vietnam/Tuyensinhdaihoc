@@ -1,4 +1,46 @@
-# Data dictionary
+# Từ điển dữ liệu
+
+## EduRadar V2 (SQLite)
+
+`pipeline/clean.py` dựng `data/eduradar.db` từ JSON điểm chuẩn. Dữ liệu tra cứu gồm 2022–2026,
+100.204 dòng thô và 94.440 dòng sạch. Lát cắt 2024–2026 có 455 mã ngành chuẩn. Bảng `majors` của
+cả năm năm có 498 mã, gồm 43 mã chỉ xuất hiện trong dữ liệu 2022–2023.
+
+| Năm | Trang JSON | Dòng thô | Dòng sạch | Có `major_code` |
+| --- | ---: | ---: | ---: | ---: |
+| 2022 | 307 | 10.470 | 10.450 | 98,94% |
+| 2023 | 307 | 13.008 | 12.979 | 98,76% |
+| 2024 | 307 | 18.757 | 18.590 | 98,02% |
+| 2025 | 307 | 25.758 | 24.234 | 97,35% |
+| 2026 | 307 | 32.211 | 28.187 | 96,85% |
+
+| Bảng | Ý nghĩa |
+| --- | --- |
+| `admissions` | Một dòng điểm chuẩn nối trường, năm, chương trình, phương thức và nhóm tổ hợp |
+| `universities` | Danh mục trường theo `uni_code`, có tỉnh và trường xếp hạng VNUR |
+| `majors` | Danh mục mã ngành theo `major_code`, tên chuẩn hóa, mã nhóm ngành và tên khác |
+| `admission_combos` | Từng mã tổ hợp của một `admissions.id`, kể cả mã thiếu định nghĩa |
+| `combos` | Định nghĩa tổ hợp và thành phần môn theo nguồn |
+| `tuition` | Mức học phí tham khảo theo trường và năm học |
+
+| Cột `admissions` | Kiểu SQLite | Ý nghĩa |
+| --- | --- | --- |
+| `id`, `year` | INTEGER | Mã dòng, năm tuyển sinh |
+| `uni_code`, `program_code`, `program_name`, `program_type` | TEXT | Mã trường, mã và tên chương trình, loại chương trình |
+| `major_code`, `match_how` | TEXT | Mã ngành gán cho chương trình và cách gán. `major_code` có thể là NULL |
+| `method`, `method_name`, `sub_method` | TEXT | Mã chuẩn hóa, tên hiển thị và mã phương thức con |
+| `combos` | TEXT | Danh sách mã tổ hợp phân tách bằng dấu chấm phẩy |
+| `score`, `scale_max`, `score_equiv` | REAL | Điểm chuẩn, thang điểm và điểm quy đổi nếu có. `scale_max` có thể là NULL ở điểm vượt miền |
+| `note`, `flag` | TEXT | Ghi chú của nguồn và cờ chất lượng. Chuỗi rỗng là không có cờ |
+| `source_url`, `crawled_at` | TEXT | Địa chỉ trang tổng hợp và thời điểm tải JSON |
+
+Trong 2022–2023, `quy_doi_suy_luan` đánh dấu các dòng V-ACT, HSA hoặc TSA có điểm dương ≤30
+được gán thang 30. Học bạ có điểm dương ≤10 được gán thang 10. Các mã tổ hợp như `K02`, `R22`
+và `NL` được giữ nguyên khi nguồn thiếu tên môn. Nội dung tổ hợp dạng văn bản còn trong JSON thô.
+Các nhãn xét tuyển kết hợp, xét thẳng, chứng chỉ quốc tế và V-SAT vắng mặt ở nguồn 2022–2023.
+[Báo cáo làm sạch](bao_cao_lam_sach.md) ghi số dòng bị ảnh hưởng.
+
+## Lược đồ PostgreSQL lưu để tham khảo (V1)
 
 Generated from static mappings: frozen v1.0 business DDL plus additive crawler operations (see schema-provenance.md).
 

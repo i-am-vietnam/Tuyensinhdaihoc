@@ -68,8 +68,12 @@ async function waitServer(url) {
       page.on("request", (r) => requests.push(r.url()));
       const target = mode === "pages" ? pages : mode === "static" ? base : live;
       await page.goto(target);
-      await page.waitForFunction(() => document.querySelector("#uni-year").options.length === 3);
-      await page.waitForFunction(() => document.querySelectorAll(".uni-card").length === 292);
+      await page.waitForFunction(() => document.querySelector("#uni-year").options.length === 5);
+      await page.waitForFunction(() => document.querySelectorAll(".uni-card").length === 294);
+      assert.deepEqual(await page.locator("#uni-year option").allTextContents(), ["2026", "2025", "2024", "2023", "2022"]);
+      for (const code of ["DNV", "DVX"]) {
+        assert.match(await page.locator('.uni-card[data-uni="' + code + '"]').innerText(), /dữ liệu đến 2022/);
+      }
       assert.equal(await page.evaluate(() => Data.static), mode !== "api");
       assert.equal(await page.locator("#uni-grid").evaluate((e) => getComputedStyle(e).gridTemplateColumns.split(" ").length), width === 375 ? 1 : 3);
       await page.screenshot({ path: path.join(screenshots, `${mode}-grid-${width}.png`) });
@@ -288,19 +292,24 @@ async function waitServer(url) {
       await page.locator('[data-tab="coverage"]').click();
       await page.locator("#coverage-out tbody tr").first().waitFor();
       assert.match(await page.locator("#coverage-out").innerText(), /Dữ liệu cập nhật ngày \d{2}\/\d{2}\/\d{4}/);
-      assert.equal(await page.locator("#coverage-out tbody tr").count(), 292);
-      assert.equal(await page.locator("#coverage-out .missing-list li").count(), 15);
-      assert.match(await page.locator("#coverage-out").innerText(), /285\/292 trường có mức học phí/);
-      assert.equal(await page.locator("#coverage-out .tuition-missing-list li").count(), 7);
+      assert.equal(await page.locator("#coverage-out tbody tr").count(), 294);
+      assert.equal(await page.locator("#coverage-out .missing-list li").count(), 13);
+      assert.match(await page.locator("#coverage-out").innerText(), /285\/294 trường có mức học phí/);
+      assert.equal(await page.locator("#coverage-out .tuition-missing-list li").count(), 9);
       assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
       await page.evaluate(() => { document.querySelector("#uni-year").value = "2024"; });
       await page.locator('#coverage-out [data-uni="BKA"]').click();
       await page.locator("#uni-out tbody tr").first().waitFor();
       assert.equal(await page.locator("#uni-year").inputValue(), "2026", "Coverage link opens its stated year");
+      await page.locator('[data-tab="coverage"]').click();
+      await page.locator('#coverage-out [data-uni="DNV"]').click();
+      await page.locator("#uni-out .head").filter({ hasText: "năm 2022" }).waitFor();
+      assert.equal(await page.locator("#uni-year").inputValue(), "2022");
 
       // Full JSON equality with live FastAPI, including ties and combo-specific history.
       const cases = [
         "api/meta", "api/universities/BKA/scores?year=2026",
+        "api/universities/BKA/scores?year=2022", "api/majors/7480201/scores?year=2023",
         "api/universities/NTH/scores?year=2026", "api/universities/BVS/scores?year=2026",
         "api/universities/DCA/scores?year=2026", "api/universities/DBH/scores?year=2026", "api/coverage",
         "api/majors/7480201/scores?year=2025&method=THPT",

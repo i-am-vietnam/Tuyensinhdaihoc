@@ -140,8 +140,14 @@ def set_widths(table, text_twips: int) -> None:
     layout.set(qn("w:type"), "fixed")
     tbl_pr.append(layout)
 
-    widths = fit_widths(column_stats(table), text_twips)
-    if [cell_text(c) for c in table.rows[0].cells] == [
+    headers = [cell_text(c) for c in table.rows[0].cells]
+    stats = column_stats(table)
+    if headers[:2] == ["Mã", "Tên theo danh mục nguồn"]:
+        # Bảng 2.6: chừa đủ chỗ cho mã trường 4 ký tự và lề trong ô.
+        weight, minimum = stats[0]
+        stats[0] = (weight, max(minimum, 920))
+    widths = fit_widths(stats, text_twips)
+    if headers == [
         "STT",
         "ID",
         "Trường",

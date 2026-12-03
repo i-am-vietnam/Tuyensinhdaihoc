@@ -17,6 +17,7 @@ import pandas as pd
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
+from scripts.check_report import fmt, report_data  # noqa: E402
 from sna.build import g1_bipartite, g4_competition, jaccard_projection, load  # noqa: E402
 
 FIG = ROOT / "docs/fig"
@@ -52,6 +53,50 @@ def diagram(name, labels):
                 arrowprops=dict(arrowstyle="->", color="#34668a"),
             )
     save(fig, name)
+
+
+def data_figures():
+    d = report_data()
+    steps = d["clean_steps"]
+    raw = steps["Dong tho tu API"]
+    invalid = steps["Bo dong khong co diem / diem <= 0"]
+    blank = steps["Bo dong khong co ten nganh"]
+    merged = steps["Gop cap (diem goc + diem quy doi) thanh 1 dong"]
+    duplicate = steps["Bo dong trung hoan toan"]
+    fig, ax = plt.subplots(figsize=(8, 3))
+    stages = [
+        "Thô",
+        f"Bỏ {fmt(invalid + blank)} dòng lỗi",
+        f"Gộp {fmt(merged)} cặp",
+        f"Bỏ {fmt(duplicate)} dòng trùng",
+    ]
+    values = [raw, raw - invalid - blank, raw - invalid - blank - merged, d["total"]]
+    ax.barh(
+        stages[::-1],
+        values[::-1],
+        left=[(raw - v) / 2 for v in values[::-1]],
+        color=["#24617c", "#3484a4", "#69a8c0", "#a1cbd9"],
+    )
+    for i, v in enumerate(values[::-1]):
+        ax.text(raw / 2, i, fmt(v), va="center", ha="center", color="black", weight="bold")
+    ax.set(xlim=(0, raw * 1.1), xlabel="Số dòng", title="Số dòng qua các bước làm sạch 2022–2026")
+    save(fig, "cleaning_funnel.png")
+
+    counts = pd.Series(d["methods"]).unstack(fill_value=0)
+    ax = counts.plot.bar(
+        figsize=(10, 3.8), rot=25, color=["#adc8d7", "#719fb6", "#4b91ac", "#2e678b", "#204c6b"]
+    )
+    ax.set(xlabel="Phương thức", ylabel="Dòng sạch", title="Dữ liệu theo năm và phương thức")
+    ax.legend(title="Năm")
+    save(ax.figure, "year_method.png")
+
+    mapping = pd.Series(d["mapping"]).rename(index={"": "chua_map"}).sort_values(ascending=False)
+    fig, ax = plt.subplots(figsize=(9, 3.5))
+    mapping.plot.barh(ax=ax, color="#347b95")
+    for i, n in enumerate(mapping):
+        ax.text(n + 400, i, f"{n / d['total']:.2%}".replace(".", ","), va="center")
+    ax.set(xlim=(0, mapping.max() * 1.17), xlabel="Số dòng", title="Phương pháp ánh xạ mã ngành")
+    save(fig, "mapping_share.png")
 
 
 def main():
@@ -91,32 +136,9 @@ def main():
             arrowprops=dict(arrowstyle="->", color="#34668a"),
         )
     save(fig, "projection.png")
-    fig, ax = plt.subplots(figsize=(8, 3))
-    stages = ["Thô", "Bỏ 69 dòng điểm lỗi", "Gộp 4.961 cặp", "Bỏ 685 dòng trùng"]
-    values = [76726, 76657, 71696, 71011]
-    ax.barh(
-        stages[::-1],
-        values[::-1],
-        left=[(values[0] - v) / 2 for v in values[::-1]],
-        color=["#24617c", "#3484a4", "#69a8c0", "#a1cbd9"],
-    )
-    for i, v in enumerate(values[::-1]):
-        ax.text(values[0] / 2, i, f"{v:,}", va="center", ha="center", color="black", weight="bold")
-    ax.set(xlim=(0, 85000), xlabel="Số dòng", title="Số dòng qua các bước làm sạch")
-    save(fig, "cleaning_funnel.png")
+    data_figures()
     with sqlite3.connect(ROOT / "data/eduradar.db") as db:
         adm = pd.read_sql("SELECT * FROM admissions", db)
-    table = adm.groupby(["method", "year"]).size().unstack()
-    ax = table.plot.bar(figsize=(10, 3.8), color=["#aac8d5", "#4b91ac", "#204c6b"], rot=25)
-    ax.set(xlabel="Phương thức", ylabel="Dòng sạch", title="Dữ liệu theo năm và phương thức")
-    save(ax.figure, "year_method.png")
-    counts = adm.match_how.fillna("").replace("", "chua_map").value_counts()
-    fig, ax = plt.subplots(figsize=(9, 3.5))
-    counts.plot.barh(ax=ax, color="#347b95")
-    for i, n in enumerate(counts):
-        ax.text(n + 400, i, f"{n / len(adm):.2%}", va="center")
-    ax.set(xlim=(0, 65000), xlabel="Số dòng", title="Phương pháp ánh xạ mã ngành")
-    save(fig, "mapping_share.png")
     data, _, _ = load(2026)
     g1 = g1_bipartite(data)
     # Phan bo bac: dung hinh cua sna/build.py (histogram + CCDF log-log + duong khop power-law)
