@@ -136,7 +136,8 @@ def search_index() -> dict:
     unis = [
         dict(r)
         for r in c.execute(
-            "SELECT u.*, COUNT(a.id) AS n_rows, MIN(a.year) first_year, MAX(a.year) latest_year "
+            "SELECT u.*, COUNT(a.id) AS n_rows, MIN(a.year) first_year, MAX(a.year) latest_year, "
+            "GROUP_CONCAT(DISTINCT a.year) AS years "
             "FROM universities u "
             "JOIN admissions a ON a.uni_code = u.uni_code GROUP BY u.uni_code"
         )
@@ -158,6 +159,7 @@ def search_index() -> dict:
     ]
     for u in unis:
         university_info(u)
+        u["years"] = sorted(map(int, u["years"].split(",")), reverse=True)
         latest = c.execute(
             "SELECT COUNT(DISTINCT program_code), COUNT(DISTINCT method) FROM admissions "
             "WHERE uni_code=? AND year=?",
@@ -298,6 +300,7 @@ def crawl_info() -> dict:
         "years": [],
         "started": None,
         "finished": None,
+        "batches": [],
     }
     schools = ROOT / "data/raw/schools.json"
     if schools.exists():
@@ -306,9 +309,22 @@ def crawl_info() -> dict:
         info["universities"] = sum(1 for x in s if x.get("level") == 2)
     log = ROOT / "data/raw/fetch_log.csv"
     if log.exists():
-        with log.open(encoding="utf-8") as fh:
+        with log.open(encoding="utf-8-sig", newline="") as fh:
             rows = list(csv.DictReader(fh))
         if rows:
+            # Gom các năm bắt đầu tải trong cùng ngày. Tính cả lượt chạy lại vào mốc kết thúc.
+            times_by_year: dict[int, list[str]] = {}
+            for row in rows:
+                times_by_year.setdefault(int(row["year"]), []).append(row["time"])
+            batches = {}
+            for year, times in sorted(times_by_year.items()):
+                started, finished = min(times), max(times)
+                batch = batches.setdefault(
+                    started[:10], {"years": [], "started": started, "finished": finished}
+                )
+                batch["years"].append(year)
+                batch["started"] = min(batch["started"], started)
+                batch["finished"] = max(batch["finished"], finished)
             ok = [r for r in rows if int(r["rows"] or 0) > 0]
             info.update(
                 requests=len(rows),
@@ -316,9 +332,10 @@ def crawl_info() -> dict:
                 pages_with_rows=len(ok),
                 unis_with_rows=len({r["code"] for r in ok}),
                 raw_rows=sum(int(r["rows"] or 0) for r in rows),
-                years=sorted({int(r["year"]) for r in rows}),
+                years=sorted(times_by_year),
                 started=min(r["time"] for r in rows),
                 finished=max(r["time"] for r in rows),
+                batches=sorted(batches.values(), key=lambda b: b["started"]),
             )
     return info
 
@@ -826,6 +843,7 @@ def meta():
         "collected_on": (c.execute("SELECT MAX(crawled_at) FROM admissions").fetchone()[0] or "")[
             :10
         ],
+        "crawl_batches": crawl_info()["batches"],
         "stats": stats,
         "ranking_source": {"name": "VNUR 2026", "url": "https://vnur.vn/bang-xep-hang/"},
     }

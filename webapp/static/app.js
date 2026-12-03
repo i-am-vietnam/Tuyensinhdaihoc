@@ -28,6 +28,10 @@ const Data = {
     const [unis, majors] = await Promise.all([this.file("data/universities.json"), this.file("data/majors.json")]);
     return { unis, ...majors };
   },
+  async g3Years() {
+    const names = await this.file(this.static ? "data/network.json" : "api/network");
+    return names.map((name) => name.match(/^g3_major_major_(\d{4})$/)).filter(Boolean).map((m) => Number(m[1]));
+  },
   rank(items, q, limit) {
     const key = unaccent(q), words = key.split(" ");
     if (!key) return [];
@@ -76,6 +80,7 @@ const Data = {
     if (parts[1] === "network") return this.file(`data/network/${parts[2]}_${year}.json`);
     if (parts[1] === "universities") return this.file(`data/uni/${parts[2]}_${year}.json`);
     if (parts[3] === "similar") {
+      if (!(await this.g3Years()).includes(Number(year))) return [];
       const d = await this.file(`data/network/similar_majors_${year}.json`);
       return (d[decodeURIComponent(parts[2])] || []).map(([major_code, major_name, jaccard]) => ({ major_code, major_name, jaccard }));
     }
@@ -97,7 +102,8 @@ Data.ready = Data.init();
 const api = (p) => Data.request(p);
 const esc = (s) => String(s ?? "").replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
 const fmt = (x) => (x == null || x === "" ? "" : Number(x).toLocaleString("vi-VN", { maximumFractionDigits: 2 }));
-const inferredScale = (r) => r.flag === "quy_doi_suy_luan" ? `<span class="eq">thang 30 (suy luận)</span>` : "";
+const inferredScale = (r) => r.flag === "quy_doi_suy_luan" ? `<span class="eq score-inferred">thang 30 (suy luận)</span>` : "";
+const scoreValues = (html) => html ? `<div class="score-values">${html}</div>` : "";
 const PT = { CHUAN: "", CLC: "CLC", TIEN_TIEN: "Tiên tiến", LIEN_KET: "Liên kết", TIENG_ANH: "Tiếng Anh", PHAN_HIEU: "Phân hiệu", TAI_NANG: "Tài năng" };
 const uniCell = (r) => `<span title="${esc(r.uni_name)}">${esc(shortUni(r.uni_name))}</span> <span class="sub">${esc(r.uni_code)}</span>`;
 const shortUni = (n) => String(n || "").replace(/^(Trường\s+)?(Đại\s+Học|Đại\s+học)\s+/i, "ĐH ").replace(/^Học\s+Viện\s+/i, "HV ");
@@ -186,7 +192,7 @@ function renderUniGrid() {
   items.sort((a, b) => (a.vnur_rank ?? Infinity) - (b.vnur_rank ?? Infinity) || Number(!!a.vnur_parent) - Number(!!b.vnur_parent)
     || (a.vnur_parent || "").localeCompare(b.vnur_parent || "", "vi") || uniNameKey(a).localeCompare(uniNameKey(b), "vi") || a.uni_code.localeCompare(b.uni_code));
   $("#uni-count").textContent = `${items.length} trường · Xếp theo hạng VNUR 2026 tăng dần; trường thành viên đứng ở hạng của đại học mẹ (cùng hạng: hạng trực tiếp trước), rồi các trường chưa xếp hạng theo tên. Thống kê theo năm mới nhất của từng trường.`;
-  $("#uni-grid").innerHTML = items.length ? items.map((u) => `<button type="button" class="uni-card" data-uni="${esc(u.uni_code)}" data-year="${u.latest_year}">
+  $("#uni-grid").innerHTML = items.length ? items.map((u) => `<button type="button" class="uni-card" data-uni="${esc(u.uni_code)}">
     <span class="uni-code-badge">${esc(u.uni_code)}</span><span class="uni-card-name">${esc(u.name)}</span>
     <span class="sub">${u.n_programs} mã xét tuyển · ${u.n_methods} phương thức · ${u.latest_year}</span>
     ${u.first_year > META.years.at(-1) ? `<span class="sub">mới có ${u.first_year}</span>` : ""}
@@ -197,7 +203,12 @@ $("#uni-q").addEventListener("input", renderUniGrid);
 $("#uni-province").addEventListener("change", renderUniGrid);
 $("#uni-grid").addEventListener("click", (e) => {
   const card = e.target.closest("[data-uni]");
-  if (card) { curUni = card.dataset.uni; $("#uni-year").value = card.dataset.year; loadUni(); }
+  if (!card) return;
+  const school = UNIVERSITIES.find((u) => u.uni_code === card.dataset.uni);
+  const select = $("#uni-year");
+  if (!school.years?.includes(Number(select.value))) select.value = school.latest_year;
+  curUni = school.uni_code;
+  loadUni();
 });
 
 /* ---------- tabs ---------- */
@@ -268,11 +279,12 @@ async function loadUni() {
   const cols = d.methods;
   const more = (r, m) => r.scores[m + "_more"] || [];
   const cell = (c) => !c ? "" : `${fmt(c.score)}${inferredScale(c)}${c.equiv != null ? `<span class="eq">≈ ${fmt(c.equiv)}/30</span>` : ""}`;
+  const methodScores = (r, m) => scoreValues(cell(r.scores[m]) + more(r, m).map((c) => `<div class="eq">${cell(c)}</div>`).join(""));
   const body = d.rows.map((r) => `<tr>
       <td class="code" data-label="Mã">${esc(r.program_code)}</td>
       <td class="prog main">${esc(r.program_name)}${tag(r.program_type)}${r.notes.length ? `<div class="sub">${esc(r.notes.join(" · "))}</div>` : ""}</td>
       <td class="combo" data-label="Tổ hợp">${comboHtml(r.combos)}</td>
-      ${cols.map((m) => `<td class="num" data-label="${esc(m.method_name)}">${cell(r.scores[m.method])}${more(r, m.method).map((c) => `<div class="eq">${cell(c)}</div>`).join("")}</td>`).join("")}
+      ${cols.map((m) => `<td class="num" data-label="${esc(m.method_name)}">${methodScores(r, m.method)}</td>`).join("")}
     </tr>`).join("");
   out.innerHTML = `<div class="card">
     <div class="head"><h2>${esc(d.university.name)} <span class="sub">(${esc(d.university.uni_code)})</span></h2>
@@ -312,8 +324,11 @@ async function loadMajor() {
   const rawNote = d.major.unmapped ? `<p class="muted small">Tên chương trình gốc, chưa gán mã ngành chuẩn — chỉ gồm các dòng chưa map${d.years ? ` (năm có dữ liệu: ${d.years.join(", ")})` : ""}.</p>` : "";
   if (!d.rows.length) { out.innerHTML = `<div class="card empty">Chưa có dữ liệu cho ${code ? "ngành" : "chương trình"} này năm ${d.year}.${rawNote}</div>`; return; }
   const unis = new Set(d.rows.map((r) => r.uni_code)).size;
-  const sim = code ? await api(`api/majors/${encodeURIComponent(code)}/similar?year=${d.year}`).catch(() => []) : [];
-  const simHtml = sim.length ? `<div class="chips"><span class="muted small">Ngành tương tự (mạng G3):</span>${sim.map((x) =>
+  const networkYears = code ? await Data.g3Years().catch(() => []) : [];
+  const simYear = networkYears.sort((a, b) => Math.abs(a - d.year) - Math.abs(b - d.year) || a - b)[0];
+  const sim = simYear == null ? [] : await api(`api/majors/${encodeURIComponent(code)}/similar?year=${simYear}`).catch(() => []);
+  const simLabel = simYear === d.year ? "(mạng G3)" : `(theo mạng G3 năm ${simYear})`;
+  const simHtml = sim.length ? `<div class="chips"><span class="muted small">Ngành tương tự ${simLabel}:</span>${sim.map((x) =>
     `<button type="button" class="chip" data-code="${esc(x.major_code)}" data-name="${esc(x.major_name)}" title="Jaccard ${x.jaccard}">${esc(x.major_name)}</button>`).join("")}</div>` : "";
   out.innerHTML = `<div class="card"><div class="head"><h2>${esc(d.major.major_name)} <span class="sub">${esc(d.major.major_code || "chưa map")}</span></h2>
     <span class="muted small">${unis} trường · ${d.rows.length} dòng · năm ${d.year}${seoMajor && seoMajor.startsWith("nganh/") ? ` · <a class="seo-page-link" href="${esc(seoMajor)}">Trang riêng của ngành ↗</a>` : ""}</span></div>${rawNote}${simHtml}
@@ -321,7 +336,7 @@ async function loadMajor() {
     <tbody>${d.rows.map((r) => `<tr><td class="main">${uniCell(r)}</td>
       <td data-label="Chương trình">${esc(r.program_name)}${tag(r.program_type)}</td><td class="sub" data-label="Phương thức">${esc(r.method_name)}</td>
       <td class="sub" data-label="Tổ hợp">${comboHtml(r.combos)}</td>
-      <td class="num" data-label="Điểm chuẩn">${fmt(r.score)}${inferredScale(r) || `<span class="sub"> /${r.scale_max ?? "?"}</span>`}</td></tr>`).join("")}</tbody></table></div></div>`;
+      <td class="num" data-label="Điểm chuẩn">${scoreValues(fmt(r.score) + (inferredScale(r) || `<span class="sub"> /${r.scale_max ?? "?"}</span>`))}</td></tr>`).join("")}</tbody></table></div></div>`;
 }
 
 $("#major-out").addEventListener("click", (e) => {
@@ -403,7 +418,12 @@ const EIG_NOTE = "Eigenvector dồn vào khối dày đặc nhất (localization
 const PALETTE = ["#1f5eff", "#e8590c", "#2b8a3e", "#c2255c", "#7048e8", "#0c8599", "#e67700", "#5c940d", "#862e9c", "#495057"];
 const fmt4 = (x) => (x == null || x === "" ? "" : Number(x).toLocaleString("vi-VN", { maximumFractionDigits: 4 }));
 const ddmmyyyy = (s) => (s ? String(s).slice(0, 10).split("-").reverse().join("/") : "—");
-const datesText = () => `Thu thập dữ liệu: ${ddmmyyyy(META.collected_on)} · Xử lý/cập nhật: ${ddmmyyyy(META.updated_on)}`;
+const yearSpan = (years) => years.length > 1 && years.at(-1) - years[0] + 1 === years.length
+  ? `${years[0]}–${years.at(-1)}` : years.join(", ");
+const datesText = () => {
+  const dates = (META.crawl_batches || []).map((b) => `${ddmmyyyy(b.started)} (${yearSpan(b.years)})`);
+  return `Thu thập: ${dates.join(", ") || ddmmyyyy(META.collected_on)}`;
+};
 const th = (k, [label, tip]) => `<span title="${esc(tip ? `${tip} (${k})` : k)}">${esc(label)}</span>`;
 
 let netLoaded = false, netObj = null, netData = null, netNodes = null, netLastFind = "";
@@ -516,7 +536,7 @@ function tuitionCoverageHtml(d) {
 }
 // Cach thu thap (crawler.fetch, data/raw/fetch_log.csv) + phieu lam sach (data/clean/quality_report.md)
 const dash = (v) => (v == null || v === "" ? "—" : typeof v === "number" ? fmt(v) : esc(v));
-const hhmm = (s) => (s ? `${String(s).slice(11, 16)} ngày ${ddmmyyyy(s)}` : "—");
+const crawlTime = (s) => (s ? `${String(s).slice(11, 19)} ngày ${ddmmyyyy(s)}` : "—");
 function crawlHtml(c) {
   if (!c) return "";
   const rows = [
@@ -526,7 +546,7 @@ function crawlHtml(c) {
     ["Các năm", c.years.length ? c.years.join(", ") : "—"],
     ["Lượt tải điểm chuẩn (kể cả chạy lại)", `${dash(c.requests)} · lượt ghi lỗi: ${dash(c.errors)}`],
     ["Kết quả", `${dash(c.pages_with_rows)} trang có điểm · ${dash(c.unis_with_rows)} trường có điểm · ${dash(c.raw_rows)} dòng thô`],
-    ["Thời gian chạy", c.started ? `${hhmm(c.started)} → ${hhmm(c.finished)}` : "—"],
+    ...(c.batches || []).map((b, i) => [`Đợt ${i + 1} (${yearSpan(b.years)})`, `${crawlTime(b.started)} → ${crawlTime(b.finished)}`]),
     ["Lịch sự với máy chủ", `Nghỉ ≥ ${fmt(c.delay_seconds)} giây giữa 2 request (cộng thêm ngẫu nhiên 0–0,5 giây); ${c.robots ? "kiểm robots.txt trước mỗi request" : "—"}; chạy lại bỏ qua file đã tải`],
   ];
   return `<section class="card"><h2>Cách thu thập</h2>

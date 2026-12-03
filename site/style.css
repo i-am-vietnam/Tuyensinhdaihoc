@@ -114,6 +114,8 @@ table.timeline{font-size:14px}table.timeline td{padding:4px 8px}table.timeline t
   table.stack td.main::before{content:none}
   table.stack td.main .sub{font-weight:400}
   table.stack .eq{display:inline;margin-left:6px}
+  table.stack .score-values{min-width:0;text-align:right}
+  table.stack .score-inferred{display:block;margin-left:0}
   table.stack tfoot td{display:block;text-align:left;padding:0}
   table.stack tfoot td::before{content:none}
   #net-canvas{height:360px}
