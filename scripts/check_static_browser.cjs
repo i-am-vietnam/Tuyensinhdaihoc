@@ -71,6 +71,7 @@ async function waitServer(url) {
       await page.waitForFunction(() => document.querySelector("#uni-year").options.length === 5);
       await page.waitForFunction(() => document.querySelectorAll(".uni-card").length === 294);
       assert.deepEqual(await page.locator("#uni-year option").allTextContents(), ["2026", "2025", "2024", "2023", "2022"]);
+      assert.match(await page.locator(".hero-dates").innerText(), /Thu thập: 23\/10\/2026 \(2024–2026\), 03\/12\/2026 \(2022–2023\)/);
       for (const code of ["DNV", "DVX"]) {
         assert.match(await page.locator('.uni-card[data-uni="' + code + '"]').innerText(), /dữ liệu đến 2022/);
       }
@@ -185,6 +186,13 @@ async function waitServer(url) {
       await page.locator("#major-out tbody tr").first().waitFor();
       assert.match(await page.locator("#major-out").innerText(), /7480201/);
       await page.screenshot({ path: path.join(screenshots, `${mode}-major-${width}.png`) });
+      for (const year of ["2022", "2023"]) {
+        await page.locator("#major-year").selectOption(year);
+        await page.locator("#major-out .head").filter({ hasText: `năm ${year}` }).waitFor();
+        assert.match(await page.locator("#major-out .chips").innerText(), /\(theo mạng G3 năm 2024\)/);
+      }
+      assert.ok(requests.some(u => /similar_majors_2024\.json$|\/similar\?year=2024$/.test(u)));
+      assert.ok(!requests.some(u => /similar_majors_202[23]\.json$|\/similar\?year=202[23]$/.test(u)));
 
       // Tab Xếp nguyện vọng: cùng dữ liệu và hành vi ở bản tĩnh lẫn FastAPI.
       assert.ok(!requests.some(u => /(?:api\/nv|data\/nv\.json)$/.test(u)), "NV tải lười");
@@ -292,6 +300,9 @@ async function waitServer(url) {
       await page.locator('[data-tab="coverage"]').click();
       await page.locator("#coverage-out tbody tr").first().waitFor();
       assert.match(await page.locator("#coverage-out").innerText(), /Dữ liệu cập nhật ngày \d{2}\/\d{2}\/\d{4}/);
+      const crawl = await page.locator("#coverage-how").innerText();
+      assert.match(crawl, /Đợt 1 \(2024–2026\)[\s\S]*13:51:00 ngày 23\/10\/2026 → 14:20:33 ngày 23\/10\/2026/);
+      assert.match(crawl, /Đợt 2 \(2022–2023\)[\s\S]*17:16:14 ngày 03\/12\/2026 → 17:46:33 ngày 03\/12\/2026/);
       assert.equal(await page.locator("#coverage-out tbody tr").count(), 294);
       assert.equal(await page.locator("#coverage-out .missing-list li").count(), 13);
       assert.match(await page.locator("#coverage-out").innerText(), /285\/294 trường có mức học phí/);
@@ -305,6 +316,27 @@ async function waitServer(url) {
       await page.locator('#coverage-out [data-uni="DNV"]').click();
       await page.locator("#uni-out .head").filter({ hasText: "năm 2022" }).waitFor();
       assert.equal(await page.locator("#uni-year").inputValue(), "2022");
+      await page.locator("#uni-q").fill("BKA");
+      await page.locator('.uni-card[data-uni="BKA"]').click();
+      await page.locator("#uni-out .head").filter({ hasText: "năm 2022" }).waitFor();
+      assert.equal(await page.locator("#uni-year").inputValue(), "2022", "Clicking a school keeps a year it has");
+      if (width === 375) {
+        const note = page.locator("#uni-out .score-inferred").first();
+        assert.ok(await note.evaluate((el) => {
+          const group = el.parentElement;
+          const points = document.createRange();
+          points.selectNode(group.firstChild);
+          const number = points.getBoundingClientRect();
+          const text = el.getBoundingClientRect();
+          return text.top >= number.bottom - 1 && Math.abs(number.right - el.closest("td").getBoundingClientRect().right) < 2;
+        }), "The note appears below a right-aligned score");
+      }
+      await page.locator("#uni-year").selectOption("2026");
+      await page.locator("#uni-out .head").filter({ hasText: "năm 2026" }).waitFor();
+      await page.locator("#uni-q").fill("DNV");
+      await page.locator('.uni-card[data-uni="DNV"]').click();
+      await page.locator("#uni-out .head").filter({ hasText: "năm 2022" }).waitFor();
+      assert.equal(await page.locator("#uni-year").inputValue(), "2022", "Clicking a school falls back when the year is absent");
 
       // Full JSON equality with live FastAPI, including ties and combo-specific history.
       const cases = [
