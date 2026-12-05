@@ -1597,7 +1597,7 @@ Số cạnh G4 2026 tăng 6.098 → 11.492 khi khoảng điểm tăng 1 → 3; d
 
 ![Tab Mạng SNA trên web](fig/web_network.png)
 
-*Hình 5.6. Tab Mạng SNA (G2 2026) ở 1.280 px: thẻ “Định nghĩa đồ thị”, hai mốc ngày, ô tìm nút, bộ lọc cộng đồng, bảng chỉ số có tên tiếng Việt và chú thích công thức khi rê chuột. Ảnh chụp bản tĩnh `site/` ngày 21/11/2026.*
+*Hình 5.6. Tab Mạng SNA (G2 2026) ở 1.280 px: thẻ “Định nghĩa đồ thị”, mốc thu thập của hai đợt, ô tìm nút, bộ lọc cộng đồng, bảng chỉ số có tên tiếng Việt và chú thích công thức khi rê chuột. Ảnh chụp web công khai ngày 05/12/2026.*
 
 ## 5.4. Hình mạng vẽ bằng Gephi
 
@@ -1619,7 +1619,7 @@ Các khối ngành tách rõ, giữa các khối có rất ít cạnh: khối ki
 
 ## 6.1. Địa chỉ và kiến trúc vận hành
 
-Ứng dụng công khai: [https://diemthidaihoc.com](https://diemthidaihoc.com). Bản tĩnh gồm HTML, CSS, JavaScript và JSON xuất trước bởi `scripts/export_static.py`, chạy được khi máy chủ FastAPI đã tắt. Bản chạy tại máy dùng `webapp/main.py` (FastAPI) truy vấn SQLite cho cùng giao diện `webapp/static/`. Luồng: crawler → raw → `pipeline/clean.py` → SQLite → FastAPI và `sna/build.py`; xuất JSON chỉ là bước đóng gói. Đầu trang hiển thị hai mốc lấy từ dữ liệu: **Thu thập dữ liệu 03/12/2026** (`MAX(crawled_at)`) và **Xử lý/cập nhật 03/12/2026** (`updated_on`).
+Ứng dụng công khai: [https://diemthidaihoc.com](https://diemthidaihoc.com). Bản tĩnh gồm HTML, CSS, JavaScript và JSON xuất trước bởi `scripts/export_static.py`, chạy được khi máy chủ FastAPI đã tắt. Bản chạy tại máy dùng `webapp/main.py` (FastAPI) truy vấn SQLite cho cùng giao diện `webapp/static/`. Luồng: crawler → raw → `pipeline/clean.py` → SQLite → FastAPI và `sna/build.py`; xuất JSON chỉ là bước đóng gói. Đầu trang hiển thị mốc thu thập lấy từ dữ liệu: **Thu thập: 23/10/2026 (2024–2026), 03/12/2026 (2022–2023)**. Mốc này được tính từ `data/raw/fetch_log.csv`: các năm bắt đầu tải trong cùng một ngày gom thành một đợt, lượt chạy lại tính vào giờ kết thúc của đợt.
 
 ## 6.2. Sáu tab và chức năng
 
@@ -1627,12 +1627,12 @@ Các khối ngành tách rõ, giữa các khối có rất ít cạnh: khối ki
 
 | Tab | Chức năng chính | Liên hệ với đồ án |
 | --- | --- | --- |
-| Theo trường | Tìm tên/mã, lọc tỉnh và năm 2022–2026, mặc định năm mới nhất. Điểm theo phương thức, chương trình, tổ hợp; đề án, học phí có nguồn | Kiểm tra dữ liệu sạch, đơn vị học phí, năm đề án, hạng kế thừa |
-| Theo ngành | Tra mã ngành chuẩn hoặc tên chương trình; so trường theo năm, phương thức; gợi ý ngành tương tự từ G3 | Đưa chuẩn hoá mã ngành và mạng chiếu G3 vào tra cứu |
+| Theo trường | Tìm tên/mã, lọc tỉnh và năm 2022–2026, mặc định năm mới nhất. Bấm thẻ trường mở đúng năm đang chọn nếu trường có điểm năm đó, nếu không thì mở năm cuối có dữ liệu. Điểm theo phương thức, chương trình, tổ hợp; đề án, học phí có nguồn | Kiểm tra dữ liệu sạch, đơn vị học phí, năm đề án, hạng kế thừa |
+| Theo ngành | Tra mã ngành chuẩn hoặc tên chương trình; so trường theo năm, phương thức; gợi ý ngành tương tự từ G3 (năm 2022–2023 chưa dựng mạng trên web nên dùng G3 năm 2024, có ghi rõ năm tham chiếu) | Đưa chuẩn hoá mã ngành và mạng chiếu G3 vào tra cứu |
 | Xếp nguyện vọng | Nhập điểm, tổ hợp, 5–15 nguyện vọng và mức mong muốn (1–5 sao); dự báo điểm chuẩn năm sau, xác suất đỗ từng nguyện vọng và thứ tự đăng ký đề xuất | Hiển thị lịch sử đến năm năm. Mô hình dùng ba năm THPT gần nhất |
 | Tư vấn chọn ngành | Trắc nghiệm 58 câu (sở thích RIASEC, tính cách MBTI, giá trị, học lực, điều kiện) và bảng điểm; chấm mức phù hợp với 86 ngành, kèm khả năng trúng tuyển và lý do | Kết hợp hồ sơ người dùng với điểm chuẩn THPT 2026 thật |
 | Mạng SNA | G1–G4 cho 2024–2026. Thẻ định nghĩa đồ thị; chỉ số nhóm theo chủ đề, tên tiếng Việt và công thức; tìm nút, bấm nút xem độ đo, lọc cộng đồng | Minh hoạ trực tiếp Chương 3–4 |
-| Độ phủ dữ liệu | Cách thu thập (nguồn, 2 API, số request, độ trễ, robots.txt), phễu làm sạch 100.204 → 94.440, cách gán mã ngành, cờ chất lượng; độ phủ từng trường–năm, học phí, đề án | Công khai quy trình và phần thiếu để người dùng tự đánh giá |
+| Độ phủ dữ liệu | Cách thu thập (nguồn, 2 API, số request, độ trễ, robots.txt, giờ bắt đầu – kết thúc của đợt 1 và đợt 2), phễu làm sạch 100.204 → 94.440, cách gán mã ngành, cờ chất lượng; độ phủ từng trường–năm, học phí, đề án | Công khai quy trình và phần thiếu để người dùng tự đánh giá |
 
 Nguồn: SQLite cho phạm vi điểm chuẩn, quality_report.md cho phễu làm sạch và data/network/summary.csv cho phạm vi mạng. Chức năng giao diện đối chiếu với webapp/.
 
@@ -1642,7 +1642,7 @@ Nguồn: SQLite cho phạm vi điểm chuẩn, quality_report.md cho phễu làm
 
 ![Theo trường](fig/web_uni.png)
 
-*Hình 6.1. Tab Theo trường, 1.280 px: danh mục của bản chụp ngày 21/11/2026, xếp theo hạng VNUR.*
+*Hình 6.1. Tab Theo trường, 1.280 px: 294 trường, bộ chọn năm 2022–2026 và mốc thu thập hai đợt ở đầu trang, xếp theo hạng VNUR.*
 
 ![Theo ngành](fig/web_major.png)
 
@@ -1676,16 +1676,33 @@ Nguồn: SQLite cho phạm vi điểm chuẩn, quality_report.md cho phễu làm
 
 *Hình 6.9. Tab Xếp nguyện vọng ở 375 px: các khối xếp dọc, không tràn ngang.*
 
-*Ảnh Hình 6.1–6.9 chụp bằng `scripts/capture_report_web.cjs` từ bản tĩnh `site/` (nội dung sẽ triển khai tại diemthidaihoc.com) ngày 21/11/2026.*
+*Ảnh Hình 6.1–6.9 chụp bằng `scripts/capture_report_web.cjs` từ web công khai https://diemthidaihoc.com ngày 05/12/2026, sau khi triển khai bản 2022–2026 (PR #10, #11).*
 
 ## 6.3. Kiểm chứng ứng dụng
 
 Bản xuất 2022–2026 được đối chiếu với FastAPI. Bộ chọn mở năm mới nhất và cho chuyển sang 2022 hoặc 2023. Các trường chỉ có điểm lịch sử vẫn mở được theo năm cuối có dữ liệu. Dòng mang `quy_doi_suy_luan` hiển thị “thang 30 (suy luận)”. Dữ liệu điểm lấy từ `data/eduradar.db`, mạng trên web lấy từ `data/network/summary.csv`.
 
+Ngày 03/12/2026, sau khi triển khai bản 2022–2026, web công khai được kiểm tra trực tiếp trên trình duyệt ở 1.280 px và 375 px. Lần kiểm tra phát hiện bốn lỗi giao diện: bấm thẻ trường làm mất năm đang chọn; mốc thu thập chỉ ghi một ngày và tab Độ phủ ghi thời gian chạy liền từ 23/10 đến 03/12; mục ngành tương tự gọi tệp mạng không tồn tại cho 2022–2023 (lỗi 404 trong console); nhãn “thang 30 (suy luận)” làm lệch cột điểm trên màn hình hẹp. Cả bốn lỗi được sửa trong commit `075a8b03` (PR #11) và kiểm tra lại trên web công khai cùng ngày. `scripts/check_static_browser.cjs` được bổ sung phép kiểm cho bốn trường hợp này, gồm điều kiện không có request 404.
+
+**Bảng 6.2. Kiểm tra trên web công khai ngày 03/12/2026**
+
+| Thao tác | Kết quả |
+| --- | --- |
+| Mở trang chủ | Tiêu đề “Điểm chuẩn đại học 2022–2026”; 94.440 điểm chuẩn, 294 trường, 498 ngành, 5 năm |
+| Chọn 2022, bấm thẻ BKA | Mở “68 chương trình · năm 2022” |
+| Chọn 2024, bấm thẻ DNV | Mở năm 2022, năm duy nhất trường có điểm |
+| Đổi năm của BKA | 2023: 63, 2024: 67, 2025: 130, 2026: 83 chương trình |
+| Theo ngành 7480201, năm 2023 | 183 dòng THPT; ngành tương tự “theo mạng G3 năm 2024” |
+| Xếp nguyện vọng, hồ sơ mẫu | Lịch sử điểm đến năm năm; dự báo 2027 vẫn từ ba năm gần nhất |
+| Độ phủ dữ liệu | Đợt 1 (2024–2026) 13:51–14:20 ngày 23/10/2026; đợt 2 (2022–2023) 17:16–17:46 ngày 03/12/2026 |
+| Màn hình 375 px, BKA 2022 | Điểm căn phải, nhãn “thang 30 (suy luận)” nằm dưới điểm |
+
+Nguồn: kiểm tra thủ công trên https://diemthidaihoc.com sau khi triển khai PR #10 và PR #11.
+
 ## 6.4. Kịch bản demo sáu bước
 
-1. Mở bản xuất EduRadar, xem hai mốc ngày. Tại Theo trường, mở BKA ở năm mới nhất rồi chuyển sang 2022.
-2. Theo ngành, nhập mã ngành trong hình minh họa, chuyển sang 2023 rồi trở lại năm mới nhất để mở gợi ý từ G3.
+1. Mở bản xuất EduRadar, xem hai mốc thu thập (23/10 và 03/12/2026). Tại Theo trường, chọn năm 2022 rồi bấm thẻ BKA để mở đúng năm đó; chuyển sang năm mới nhất để so sánh.
+2. Theo ngành, nhập mã ngành trong hình minh họa, chuyển sang 2023 để thấy gợi ý ngành tương tự ghi “theo mạng G3 năm 2024”, rồi trở lại năm mới nhất.
 3. Xếp nguyện vọng, mở hồ sơ mẫu và xem lịch sử đến năm năm của chương trình có dữ liệu. Đọc giải thích thứ tự đề xuất.
 4. Tư vấn chọn ngành: “Xem lại hồ sơ mẫu”, giải thích trọng số RIASEC/MBTI và khả năng trúng tuyển.
 5. Mạng SNA: G2 2026, đọc thẻ định nghĩa; tìm “Võ Trường Toản”, bấm nút xem betweenness; lọc cộng đồng y dược; chuyển G4 để giải thích mũi tên, authority và PageRank.

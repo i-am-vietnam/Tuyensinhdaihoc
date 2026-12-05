@@ -1,6 +1,6 @@
 # Kiểm tra báo cáo đồ án EduRadar
 
-Ngày kiểm: 03/12/2026 (UTC+7). Chạy `python scripts/check_report.py` để tái kiểm dữ liệu và cấu trúc.
+Ngày kiểm: 05/12/2026 (UTC+7). Chạy `python scripts/check_report.py` để tái kiểm dữ liệu và cấu trúc.
 
 ## 1. Đối chiếu yêu cầu đề bài
 
@@ -146,7 +146,7 @@ Các bảng top10 được xuất/đối chiếu từ metrics với tên trong D
 | Mọi chữ trong bảng kể cả hyperlink là 9pt | Đạt |
 | Phụ lục C khổ ngang | Đạt |
 
-Có 29 tham chiếu hình nhúng, 64 bảng Word và 93 công thức OMML. Bảng được kẻ ô, 100%vùng chữ, tiêu đề lặp; công thức không phải ảnh. Hai hình Gephi đã được nhúng ở mục 5.4.
+Có 29 tham chiếu hình nhúng, 65 bảng Word và 93 công thức OMML. Bảng được kẻ ô, 100%vùng chữ, tiêu đề lặp; công thức không phải ảnh. Hai hình Gephi đã được nhúng ở mục 5.4.
 
 ### Kiểm tra hiển thị
 

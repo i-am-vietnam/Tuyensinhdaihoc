@@ -14,7 +14,7 @@ const url = process.argv[2] || 'https://diemthidaihoc.com/';
   const errors = [];
   page.on('pageerror', e => errors.push(e.message));
   await page.goto(url, { waitUntil: 'networkidle' });
-  await page.waitForFunction(() => document.querySelectorAll('.uni-card').length === 292);
+  await page.waitForFunction(() => document.querySelectorAll('.uni-card').length >= 292);
   const shot = name => page.screenshot({ path: path.join(out, `web_${name}.png`) });
   await shot('uni');
   await page.locator('#uni-q').fill('BKA');
