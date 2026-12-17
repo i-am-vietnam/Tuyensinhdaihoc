@@ -1,0 +1,232 @@
+community,size,mean_score,min_score,max_score,top_groups,top_schools,label
+1,1277,22.48,18.0,27.2,73401 Kinh doanh (142); 72202 Ngôn ngữ và văn hóa nước ngoài (111); 73403 Kế toán – kiểm toán (54),CTU [TCT] (56); TMU [TMU] (49); UTT [GTA] (46),Kinh doanh · 18–27.2
+2,868,18.691,15.0,22.06,73401 Kinh doanh (103); 73402 Tài chính – ngân hàng – bảo hiểm (59); 74802 Công nghệ thông tin (57),PhenikaaUni [PKA] (68); NTU [TSN] (40); IUH [IUH] (37),Kinh doanh · 15–22.06
+3,596,15.045,13.75,17.0,72202 Ngôn ngữ và văn hóa nước ngoài (56); 73401 Kinh doanh (53); 78101 Du lịch (44),VLU [DVL] (36); VHU [DVH] (33); HIU [HIU] (31),Ngôn ngữ và văn hóa nước ngoài · 13.75–17
+4,369,15.221,15.0,18.0,76201 Nông nghiệp (61); 78501 Quản lý tài nguyên và môi trường (31); 75102 Công nghệ kỹ thuật cơ khí (27),VLUTE [VLU] (50); CTU [TCT] (25); MKU [DCL] (24),Nông nghiệp · 15–18
+5,324,25.075,22.0,29.54,"75202 Kỹ thuật điện, điện tử và viễn thông (48); 75201 Kỹ thuật cơ khí (42); 74801 Máy tính (26)",HUST [BKA] (55); HCMUTE [SPK] (46); HUCE [XDA] (37),"Kỹ thuật điện, điện tử và viễn thông · 22–29.54"
+6,308,25.296,19.25,29.8,71402 Đào tạo giáo viên (301); 72290 Nhân văn khác (2); 71401 Khoa học giáo dục (1),HCMUE [SPS] (18); HNUE [SPH] (17); HDU [HDT] (15),Đào tạo giáo viên · 19.25–29.8
+7,184,15.131,15.0,16.6,"73401 Kinh doanh (118); 75201 Kỹ thuật cơ khí (8); 75202 Kỹ thuật điện, điện tử và viễn thông (6)",HUTECH [DKC] (69); EIU [EIU] (10); BVU [BVU] (4),Kinh doanh · 15–16.6
+8,169,21.981,18.0,28.5,77202 Dược học (42); 77201 Y học (38); 77206 Kỹ thuật y học (38),HMU [YHB] (18); UMP [YDS] (16); PNTU [TYS] (14),Dược học · 18–28.5
+9,162,26.137,23.48,28.84,73401 Kinh doanh (34); 73101 ví dụ Kinh tế (27); 73402 Tài chính – ngân hàng – bảo hiểm (18),NEU [KHA] (104); FTU [NTH] (22); AOF [HTC] (21),Kinh doanh · 23.48–28.84
+10,131,15.106,15.0,16.0,74802 Công nghệ thông tin (85); 74801 Máy tính (6); 73401 Kinh doanh (5),NTTU [NTT] (47); PDU [DPD] (4); TLU [DTL] (4),Công nghệ thông tin · 15–16
+11,124,15.602,15.0,17.85,73403 Kế toán – kiểm toán (98); 73401 Kinh doanh (8); 73402 Tài chính – ngân hàng – bảo hiểm (6),HTU [CCM] (8); ULSA [DLX] (6); UFM [DMS] (5),Kế toán – kiểm toán · 15–17.85
+12,117,15.009,15.0,16.0,73401 Kinh doanh (33); 73404 ví dụ Quản trị nhân lực (7); 72202 Ngôn ngữ và văn hóa nước ngoài (6),UDA [DAD] (98); HVUH [DHV] (2); TUETECH [DVB] (2),Kinh doanh · 15–16
+13,111,15.09,15.0,17.0,"75103 ví dụ Công nghệ kỹ thuật điện, điện tử (29); 75102 Công nghệ kỹ thuật cơ khí (10); 74801 Máy tính (8)",DTU [DDT] (71); TUETECH [DVB] (12); NUTE [SKN] (9),"ví dụ Công nghệ kỹ thuật điện, điện tử · 15–17"
+14,110,20.152,18.0,22.0,73801 ví dụ Luật (67); 73102 ví dụ Quản lý nhà nước (11); 77601 ví dụ Công tác xã hội (8),APAG [HCH] (11); VinhUni [TDV] (8); VYA [HTN] (7),ví dụ Luật · 18–22
+15,102,15.106,15.0,16.0,72202 Ngôn ngữ và văn hóa nước ngoài (59); 73401 Kinh doanh (7); 75101 ví dụ Công nghệ kỹ thuật công trình xây dựng (6),BVU [BVU] (45); HVUH [DHV] (2); Phân hiệu Đại học Nông Lâm TPHCM tại Ninh Thuận [NLN] (2),Ngôn ngữ và văn hóa nước ngoài · 15–16
+16,81,20.213,19.55,22.75,73801 ví dụ Luật kinh tế (57); 72290 Nhân văn khác (5); 74601 ví dụ Toán học (5),TNUS [DTZ] (11); IUH [IUH] (6); UHD [DKT] (3),ví dụ Luật kinh tế · 19.55–22.75
+17,72,15.196,15.0,17.0,73402 Tài chính – ngân hàng – bảo hiểm (62); 73404 ví dụ Quản trị nhân lực (3); 73101 ví dụ Kinh tế số (1),TUU [LDA] (11); UFM [DMS] (2); HUBT [DQK] (2),Tài chính – ngân hàng – bảo hiểm · 15–17
+18,67,18.034,17.0,19.0,77203 ví dụ Điều dưỡng (31); 77206 Kỹ thuật y học (28); 77201 Y học (5),UDA [DAD] (5); HIU [HIU] (5); MKU [DCL] (4),ví dụ Điều dưỡng · 17–19
+19,55,17.182,15.0,19.0,75802 ví dụ Kỹ thuật xây dựng (10); 75205 ví dụ Kỹ thuật địa chất (4); 75206 ví dụ Kỹ thuật mỏ (4),HUMG [MDA] (22); UTT [GTA] (21); TLUS [TLS] (11),ví dụ Kỹ thuật xây dựng · 15–19
+20,41,15.0,15.0,15.0,73401 Kinh doanh (4); 74801 Máy tính (4); 75102 Công nghệ kỹ thuật cơ khí (3),NCTU [DNC] (41),Kinh doanh · 15–15
+21,35,22.246,22.0,23.5,77201 Y học (19); 77205 ví dụ Răng - Hàm - Mặt (11); 75203 ví dụ Kỹ thuật hóa học (2),PhenikaaUni [PKA] (4); PVU [PVU] (3); MKU [DCL] (2),Y học · 22–23.5
+22,24,15.229,15.0,16.5,78501 Quản lý tài nguyên và môi trường (7); 74402 ví dụ Khí tượng và khí hậu học (7); 75205 ví dụ Kỹ thuật địa chất (3),HCMUNRE [DTM] (12); Trường Đại học Tài Nguyên và Môi Trường Hà Nội [DMT] (11); HUIS [DHI] (1),Quản lý tài nguyên và môi trường · 15–16.5
+23,5,29.198,28.73,29.6,72202 Ngôn ngữ và văn hóa nước ngoài (2); 73106 ví dụ Quốc tế học (1); 73201 ví dụ Truyền thông đa phương tiện (1),HANU [NHF] (5),Ngôn ngữ và văn hóa nước ngoài · 28.73–29.6
+24,4,15.0,15.0,15.0,78103 ví dụ Quản lý thể dục thể thao (4),HDU [HDT] (3); TDMU [TDM] (1),ví dụ Quản lý thể dục thể thao · 15–15
+25,3,22.333,21.75,22.75,78602 ví dụ Biên phòng (3),HVBP [BPH] (3),ví dụ Biên phòng · 21.75–22.75
+26,3,21.633,21.05,22.05,78602 ví dụ Biên phòng (3),HVBP [BPH] (3),ví dụ Biên phòng · 21.05–22.05
+27,3,22.333,21.75,22.75,78602 ví dụ Biên phòng (3),HVBP [BPH] (3),ví dụ Biên phòng · 21.75–22.75
+28,3,28.4,28.1,28.6,73201 ví dụ Báo chí (1),AJC [HBT] (3),ví dụ Báo chí · 28.1–28.6
+29,3,25.397,24.79,26.04,71402 Đào tạo giáo viên (3),HDU [HDT] (1); HPU2 [SP2] (1); CTU [TCT] (1),Đào tạo giáo viên · 24.79–26.04
+30,3,23.683,23.47,23.96,78602 ví dụ Thiết bị bay không người lái (3),Trường Sĩ Quan Không Quân - Hệ Đại học [KGH] (3),ví dụ Thiết bị bay không người lái · 23.47–23.96
+31,3,23.813,23.56,24.18,78602 ví dụ Chỉ huy Tham mưu Lục quân (3),Trường Sĩ Quan Lục Quân 2 - Đại học Nguyễn Huệ [LBH] (3),ví dụ Chỉ huy Tham mưu Lục quân · 23.56–24.18
+32,3,27.15,26.64,27.49,72202 Ngôn ngữ và văn hóa nước ngoài (3),MSA [NQH] (3),Ngôn ngữ và văn hóa nước ngoài · 26.64–27.49
+33,2,24.32,23.96,24.68,78602 ví dụ Biên phòng (2),HVBP [BPH] (2),ví dụ Biên phòng · 23.96–24.68
+34,2,23.62,23.26,23.98,78602 ví dụ Biên phòng (2),HVBP [BPH] (2),ví dụ Biên phòng · 23.26–23.98
+35,2,24.32,23.96,24.68,78602 ví dụ Biên phòng (2),HVBP [BPH] (2),ví dụ Biên phòng · 23.96–24.68
+36,2,23.725,23.25,24.2,78602 ví dụ Chỉ huy - Tham mưu đặc công (2),OVSF [DCH] (2),ví dụ Chỉ huy - Tham mưu đặc công · 23.25–24.2
+37,2,21.75,21.5,22.0,71402 Đào tạo giáo viên (2),UHD [DKT] (1); HPUni [THP] (1),Đào tạo giáo viên · 21.5–22
+38,2,15.0,15.0,15.0,72102 ví dụ Âm nhạc học (2),TVU [DVT] (2),ví dụ Âm nhạc học · 15–15
+39,2,23.125,22.75,23.5,71402 Đào tạo giáo viên (1); 72104 ví dụ Thiết kế thời trang (1),HDU [HDT] (2),Đào tạo giáo viên · 22.75–23.5
+40,2,24.41,24.07,24.75,78602 ví dụ Chỉ huy tham mưu Hải quân (2),Học Viện Hải Quân [HQH] (2),ví dụ Chỉ huy tham mưu Hải quân · 24.07–24.75
+41,2,27.115,26.62,27.61,78602 ví dụ Kỹ sư quân sự (2),MTA [KQH] (2),ví dụ Kỹ sư quân sự · 26.62–27.61
+42,2,28.84,28.65,29.03,78602 ví dụ Kỹ sư quân sự (2),MTA [KQH] (2),ví dụ Kỹ sư quân sự · 28.65–29.03
+43,2,25.305,25.28,25.33,78602 ví dụ Chỉ huy Tham mưu Lục quân (2),TQT Uni [LAH] (1); Trường Sĩ Quan Lục Quân 2 - Đại học Nguyễn Huệ [LBH] (1),ví dụ Chỉ huy Tham mưu Lục quân · 25.28–25.33
+44,2,19.875,19.75,20.0,71402 Đào tạo giáo viên (2),NLU [NLS] (2),Đào tạo giáo viên · 19.75–20
+45,2,23.185,22.89,23.48,78602 ví dụ Chỉ huy tham mưu Pháo binh (2),Trường Sĩ Quan Pháo Binh [PBH] (2),ví dụ Chỉ huy tham mưu Pháo binh · 22.89–23.48
+46,2,24.395,24.3,24.49,72202 Ngôn ngữ và văn hóa nước ngoài (1); 73201 ví dụ Truyền thông quốc tế (1),ULIS [QHF] (2),Ngôn ngữ và văn hóa nước ngoài · 24.3–24.49
+47,2,25.035,24.57,25.5,71402 Đào tạo giáo viên (1); 78103 ví dụ Huấn luyện thể thao (1),HNUE [SPH] (2),Đào tạo giáo viên · 24.57–25.5
+48,2,23.96,23.72,24.2,78602 ví dụ Chỉ huy - Tham mưu Thông tin (2),Trường Sĩ Quan Thông Tin - Hệ Quân sự - Đại Học Thông Tin Liên Lạc [TTH] (2),ví dụ Chỉ huy - Tham mưu Thông tin · 23.72–24.2
+49,2,23.785,23.47,24.1,72101 ví dụ Mỹ thuật đô thị (1),HUCE [XDA] (2),ví dụ Mỹ thuật đô thị · 23.47–24.1
+50,2,29.68,29.6,29.76,77201 Y học (2),VMMU [YQH] (2),Y học · 29.6–29.76
+51,1,26.9,26.9,26.9,74801 Máy tính (1),CMC [CMC] (1),Máy tính · 26.9–26.9
+52,1,24.0,24.0,24.0,73401 Kinh doanh (1),CMC [CMC] (1),Kinh doanh · 24–24
+53,1,22.7,22.7,22.7,72202 Ngôn ngữ và văn hóa nước ngoài (1),CMC [CMC] (1),Ngôn ngữ và văn hóa nước ngoài · 22.7–22.7
+54,1,22.7,22.7,22.7,72202 Ngôn ngữ và văn hóa nước ngoài (1),CMC [CMC] (1),Ngôn ngữ và văn hóa nước ngoài · 22.7–22.7
+55,1,22.7,22.7,22.7,72202 Ngôn ngữ và văn hóa nước ngoài (1),CMC [CMC] (1),Ngôn ngữ và văn hóa nước ngoài · 22.7–22.7
+56,1,26.9,26.9,26.9,74801 Máy tính (1),CMC [CMC] (1),Máy tính · 26.9–26.9
+57,1,23.5,23.5,23.5,72104 ví dụ Thiết kế Mỹ thuật số (1),CMC [CMC] (1),ví dụ Thiết kế Mỹ thuật số · 23.5–23.5
+58,1,26.9,26.9,26.9,75103 ví dụ Công nghệ kỹ thuật điện tử - viễn thông (1),CMC [CMC] (1),ví dụ Công nghệ kỹ thuật điện tử - viễn thông · 26.9–26.9
+59,1,24.0,24.0,24.0,73401 Kinh doanh (1),CMC [CMC] (1),Kinh doanh · 24–24
+60,1,23.5,23.5,23.5,,CMC [CMC] (1),Chưa rõ nhóm · 23.5–23.5
+61,1,23.5,23.5,23.5,72104 ví dụ Thiết kế đồ họa (1),CMC [CMC] (1),ví dụ Thiết kế đồ họa · 23.5–23.5
+62,1,24.0,24.0,24.0,73401 Kinh doanh (1),CMC [CMC] (1),Kinh doanh · 24–24
+63,1,25.3,25.3,25.3,74802 Công nghệ thông tin (1),CMC [CMC] (1),Công nghệ thông tin · 25.3–25.3
+64,1,22.7,22.7,22.7,72202 Ngôn ngữ và văn hóa nước ngoài (1),CMC [CMC] (1),Ngôn ngữ và văn hóa nước ngoài · 22.7–22.7
+65,1,25.4,25.4,25.4,75106 ví dụ Logistics và quản lý chuỗi cung ứng (1),CMC [CMC] (1),ví dụ Logistics và quản lý chuỗi cung ứng · 25.4–25.4
+66,1,24.0,24.0,24.0,73201 ví dụ Truyền thông đa phương tiện (1),CMC [CMC] (1),ví dụ Truyền thông đa phương tiện · 24–24
+67,1,24.0,24.0,24.0,73401 Kinh doanh (1),CMC [CMC] (1),Kinh doanh · 24–24
+68,1,26.6,26.6,26.6,74802 Công nghệ thông tin (1),CMC [CMC] (1),Công nghệ thông tin · 26.6–26.6
+69,1,24.0,24.0,24.0,73201 ví dụ Quan hệ công chúng (1),CMC [CMC] (1),ví dụ Quan hệ công chúng · 24–24
+70,1,25.3,25.3,25.3,74801 Máy tính (1),CMC [CMC] (1),Máy tính · 25.3–25.3
+71,1,15.0,15.0,15.0,72202 Ngôn ngữ và văn hóa nước ngoài (1),DNU [DDN] (1),Ngôn ngữ và văn hóa nước ngoài · 15–15
+72,1,15.0,15.0,15.0,73201 ví dụ Truyền thông đa phương tiện (1),DNU [DDN] (1),ví dụ Truyền thông đa phương tiện · 15–15
+73,1,15.0,15.0,15.0,73201 ví dụ Quan hệ công chúng (1),DNU [DDN] (1),ví dụ Quan hệ công chúng · 15–15
+74,1,15.0,15.0,15.0,73401 Kinh doanh (1),DNU [DDN] (1),Kinh doanh · 15–15
+75,1,15.0,15.0,15.0,73401 Kinh doanh (1),DNU [DDN] (1),Kinh doanh · 15–15
+76,1,15.0,15.0,15.0,73401 Kinh doanh (1),DNU [DDN] (1),Kinh doanh · 15–15
+77,1,15.0,15.0,15.0,73404 ví dụ Quản trị nhân lực (1),DNU [DDN] (1),ví dụ Quản trị nhân lực · 15–15
+78,1,20.0,20.0,20.0,73801 ví dụ Luật (1),DNU [DDN] (1),ví dụ Luật · 20–20
+79,1,20.0,20.0,20.0,73801 ví dụ Luật kinh tế (1),DNU [DDN] (1),ví dụ Luật kinh tế · 20–20
+80,1,15.0,15.0,15.0,74801 Máy tính (1),DNU [DDN] (1),Máy tính · 15–15
+81,1,15.0,15.0,15.0,75102 Công nghệ kỹ thuật cơ khí (1),DNU [DDN] (1),Công nghệ kỹ thuật cơ khí · 15–15
+82,1,15.0,15.0,15.0,75102 Công nghệ kỹ thuật cơ khí (1),DNU [DDN] (1),Công nghệ kỹ thuật cơ khí · 15–15
+83,1,15.0,15.0,15.0,"75103 ví dụ Công nghệ kỹ thuật điện, điện tử (1)",DNU [DDN] (1),"ví dụ Công nghệ kỹ thuật điện, điện tử · 15–15"
+84,1,15.0,15.0,15.0,75106 ví dụ Logistics và quản lý chuỗi cung ứng (1),DNU [DDN] (1),ví dụ Logistics và quản lý chuỗi cung ứng · 15–15
+85,1,15.0,15.0,15.0,75801 ví dụ Kiến trúc (1),DNU [DDN] (1),ví dụ Kiến trúc · 15–15
+86,1,15.0,15.0,15.0,75802 ví dụ Kỹ thuật xây dựng (1),DNU [DDN] (1),ví dụ Kỹ thuật xây dựng · 15–15
+87,1,15.0,15.0,15.0,75803 ví dụ Kinh tế xây dựng (1),DNU [DDN] (1),ví dụ Kinh tế xây dựng · 15–15
+88,1,18.0,18.0,18.0,77203 ví dụ Điều dưỡng (1),DNU [DDN] (1),ví dụ Điều dưỡng · 18–18
+89,1,15.0,15.0,15.0,78101 Du lịch (1),DNU [DDN] (1),Du lịch · 15–15
+90,1,15.0,15.0,15.0,78102 ví dụ Quản trị khách sạn (1),DNU [DDN] (1),ví dụ Quản trị khách sạn · 15–15
+91,1,17.5,17.5,17.5,"75202 Kỹ thuật điện, điện tử và viễn thông (1)",HUET [DHE] (1),"Kỹ thuật điện, điện tử và viễn thông · 17.5–17.5"
+92,1,18.5,18.5,18.5,73102 ví dụ Quan hệ quốc tế (1),HUIS [DHI] (1),ví dụ Quan hệ quốc tế · 18.5–18.5
+93,1,18.6,18.6,18.6,73101 ví dụ Kinh tế chính trị (1),UFM [DMS] (1),ví dụ Kinh tế chính trị · 18.6–18.6
+94,1,15.0,15.0,15.0,72104 ví dụ Thiết kế công nghiệp (1),STU [DSG] (1),ví dụ Thiết kế công nghiệp · 15–15
+95,1,15.0,15.0,15.0,73401 Kinh doanh (1),STU [DSG] (1),Kinh doanh · 15–15
+96,1,15.0,15.0,15.0,73401 Kinh doanh (1),STU [DSG] (1),Kinh doanh · 15–15
+97,1,15.0,15.0,15.0,73401 Kinh doanh (1),STU [DSG] (1),Kinh doanh · 15–15
+98,1,15.0,15.0,15.0,73402 Tài chính – ngân hàng – bảo hiểm (1),STU [DSG] (1),Tài chính – ngân hàng – bảo hiểm · 15–15
+99,1,20.0,20.0,20.0,73801 ví dụ Luật kinh tế (1),STU [DSG] (1),ví dụ Luật kinh tế · 20–20
+100,1,15.0,15.0,15.0,74801 Máy tính (1),STU [DSG] (1),Máy tính · 15–15
+101,1,15.0,15.0,15.0,74802 Công nghệ thông tin (1),STU [DSG] (1),Công nghệ thông tin · 15–15
+102,1,15.0,15.0,15.0,75102 Công nghệ kỹ thuật cơ khí (1),STU [DSG] (1),Công nghệ kỹ thuật cơ khí · 15–15
+103,1,15.0,15.0,15.0,75102 Công nghệ kỹ thuật cơ khí (1),STU [DSG] (1),Công nghệ kỹ thuật cơ khí · 15–15
+104,1,15.0,15.0,15.0,"75103 ví dụ Công nghệ kỹ thuật điện, điện tử (1)",STU [DSG] (1),"ví dụ Công nghệ kỹ thuật điện, điện tử · 15–15"
+105,1,15.0,15.0,15.0,75103 ví dụ Công nghệ kỹ thuật điện tử - viễn thông (1),STU [DSG] (1),ví dụ Công nghệ kỹ thuật điện tử - viễn thông · 15–15
+106,1,15.0,15.0,15.0,75106 ví dụ Logistics và quản lý chuỗi cung ứng (1),STU [DSG] (1),ví dụ Logistics và quản lý chuỗi cung ứng · 15–15
+107,1,15.0,15.0,15.0,75401 ví dụ Công nghệ thực phẩm (1),STU [DSG] (1),ví dụ Công nghệ thực phẩm · 15–15
+108,1,15.0,15.0,15.0,75401 ví dụ Đảm bảo chất lượng và an toàn thực phẩm (1),STU [DSG] (1),ví dụ Đảm bảo chất lượng và an toàn thực phẩm · 15–15
+109,1,15.0,15.0,15.0,75801 ví dụ Kiến trúc (1),STU [DSG] (1),ví dụ Kiến trúc · 15–15
+110,1,15.0,15.0,15.0,75802 ví dụ Kỹ thuật xây dựng (1),STU [DSG] (1),ví dụ Kỹ thuật xây dựng · 15–15
+111,1,15.0,15.0,15.0,75802 ví dụ Kỹ thuật xây dựng công trình giao thông (1),STU [DSG] (1),ví dụ Kỹ thuật xây dựng công trình giao thông · 15–15
+112,1,15.0,15.0,15.0,75803 ví dụ Quản lý xây dựng (1),STU [DSG] (1),ví dụ Quản lý xây dựng · 15–15
+113,1,15.0,15.0,15.0,78101 Du lịch (1),STU [DSG] (1),Du lịch · 15–15
+114,1,18.5,18.5,18.5,72104 ví dụ Thiết kế đồ họa (1),ICTU [DTC] (1),ví dụ Thiết kế đồ họa · 18.5–18.5
+115,1,21.0,21.0,21.0,73101 ví dụ Kinh tế số (1),ICTU [DTC] (1),ví dụ Kinh tế số · 21–21
+116,1,18.0,18.0,18.0,73201 ví dụ Truyền thông đa phương tiện (1),ICTU [DTC] (1),ví dụ Truyền thông đa phương tiện · 18–18
+117,1,19.0,19.0,19.0,73201 ví dụ Truyền thông đa phương tiện (1),ICTU [DTC] (1),ví dụ Truyền thông đa phương tiện · 19–19
+118,1,18.5,18.5,18.5,73201 ví dụ Công nghệ truyền thông (1),ICTU [DTC] (1),ví dụ Công nghệ truyền thông · 18.5–18.5
+119,1,20.5,20.5,20.5,73401 Kinh doanh (1),ICTU [DTC] (1),Kinh doanh · 20.5–20.5
+120,1,19.0,19.0,19.0,73401 Kinh doanh (1),ICTU [DTC] (1),Kinh doanh · 19–19
+121,1,20.5,20.5,20.5,73401 Kinh doanh (1),ICTU [DTC] (1),Kinh doanh · 20.5–20.5
+122,1,21.5,21.5,21.5,73404 ví dụ Hệ thống thông tin quản lý (1),ICTU [DTC] (1),ví dụ Hệ thống thông tin quản lý · 21.5–21.5
+123,1,20.0,20.0,20.0,73404 ví dụ Quản trị văn phòng (1),ICTU [DTC] (1),ví dụ Quản trị văn phòng · 20–20
+124,1,21.0,21.0,21.0,74801 Máy tính (1),ICTU [DTC] (1),Máy tính · 21–21
+125,1,20.0,20.0,20.0,74801 Máy tính (1),ICTU [DTC] (1),Máy tính · 20–20
+126,1,20.8,20.8,20.8,74801 Máy tính (1),ICTU [DTC] (1),Máy tính · 20.8–20.8
+127,1,20.0,20.0,20.0,74801 Máy tính (1),ICTU [DTC] (1),Máy tính · 20–20
+128,1,20.7,20.7,20.7,74801 Máy tính (1),ICTU [DTC] (1),Máy tính · 20.7–20.7
+129,1,18.5,18.5,18.5,74801 Máy tính (1),ICTU [DTC] (1),Máy tính · 18.5–18.5
+130,1,19.0,19.0,19.0,74802 Công nghệ thông tin (1),ICTU [DTC] (1),Công nghệ thông tin · 19–19
+131,1,20.8,20.8,20.8,74802 Công nghệ thông tin (1),ICTU [DTC] (1),Công nghệ thông tin · 20.8–20.8
+132,1,20.5,20.5,20.5,74802 Công nghệ thông tin (1),ICTU [DTC] (1),Công nghệ thông tin · 20.5–20.5
+133,1,19.0,19.0,19.0,74802 Công nghệ thông tin (1),ICTU [DTC] (1),Công nghệ thông tin · 19–19
+134,1,20.0,20.0,20.0,74802 Công nghệ thông tin (1),ICTU [DTC] (1),Công nghệ thông tin · 20–20
+135,1,19.5,19.5,19.5,75102 Công nghệ kỹ thuật cơ khí (1),ICTU [DTC] (1),Công nghệ kỹ thuật cơ khí · 19.5–19.5
+136,1,22.0,22.0,22.0,75102 Công nghệ kỹ thuật cơ khí (1),ICTU [DTC] (1),Công nghệ kỹ thuật cơ khí · 22–22
+137,1,20.5,20.5,20.5,"75103 ví dụ Công nghệ kỹ thuật điện, điện tử (1)",ICTU [DTC] (1),"ví dụ Công nghệ kỹ thuật điện, điện tử · 20.5–20.5"
+138,1,20.5,20.5,20.5,75103 ví dụ Công nghệ kỹ thuật điện tử - viễn thông (1),ICTU [DTC] (1),ví dụ Công nghệ kỹ thuật điện tử - viễn thông · 20.5–20.5
+139,1,23.0,23.0,23.0,75103 ví dụ Công nghệ kỹ thuật điện tử - viễn thông (1),ICTU [DTC] (1),ví dụ Công nghệ kỹ thuật điện tử - viễn thông · 23–23
+140,1,21.0,21.0,21.0,75103 ví dụ Công nghệ kỹ thuật điều khiển và tự động hóa (1),ICTU [DTC] (1),ví dụ Công nghệ kỹ thuật điều khiển và tự động hóa · 21–21
+141,1,20.0,20.0,20.0,75201 Kỹ thuật cơ khí (1),ICTU [DTC] (1),Kỹ thuật cơ khí · 20–20
+142,1,18.5,18.5,18.5,78103 ví dụ Quản lý thể dục thể thao (1),ICTU [DTC] (1),ví dụ Quản lý thể dục thể thao · 18.5–18.5
+143,1,17.35,17.35,17.35,74202 ví dụ Sinh học ứng dụng (1),TNUE [DTS] (1),ví dụ Sinh học ứng dụng · 17.35–17.35
+144,1,23.59,23.59,23.59,71402 Đào tạo giáo viên (1),HDU [HDT] (1),Đào tạo giáo viên · 23.59–23.59
+145,1,22.25,22.25,22.25,71402 Đào tạo giáo viên (1),HDU [HDT] (1),Đào tạo giáo viên · 22.25–22.25
+146,1,15.0,15.0,15.0,72101 ví dụ Đồ họa (1),HDU [HDT] (1),ví dụ Đồ họa · 15–15
+147,1,15.0,15.0,15.0,72102 ví dụ Thanh nhạc (1),HDU [HDT] (1),ví dụ Thanh nhạc · 15–15
+148,1,26.98,26.98,26.98,78602 ví dụ Hậu cần quân sự (1),MAL [HEH] (1),ví dụ Hậu cần quân sự · 26.98–26.98
+149,1,25.65,25.65,25.65,78602 ví dụ Hậu cần quân sự (1),MAL [HEH] (1),ví dụ Hậu cần quân sự · 25.65–25.65
+150,1,25.05,25.05,25.05,78602 ví dụ Chỉ huy Kỹ thuật hóa học (1),CCE [HGH] (1),ví dụ Chỉ huy Kỹ thuật hóa học · 25.05–25.05
+151,1,23.96,23.96,23.96,78602 ví dụ Chỉ huy Kỹ thuật hóa học (1),CCE [HGH] (1),ví dụ Chỉ huy Kỹ thuật hóa học · 23.96–23.96
+152,1,20.0,20.0,20.0,72202 Ngôn ngữ và văn hóa nước ngoài (1),VAA [HHK] (1),Ngôn ngữ và văn hóa nước ngoài · 20–20
+153,1,21.0,21.0,21.0,73401 Kinh doanh (1),VAA [HHK] (1),Kinh doanh · 21–21
+154,1,22.0,22.0,22.0,73401 Kinh doanh (1),VAA [HHK] (1),Kinh doanh · 22–22
+155,1,23.0,23.0,23.0,73401 Kinh doanh (1),VAA [HHK] (1),Kinh doanh · 23–23
+156,1,18.0,18.0,18.0,73401 Kinh doanh (1),VAA [HHK] (1),Kinh doanh · 18–18
+157,1,24.0,24.0,24.0,73401 Kinh doanh (1),VAA [HHK] (1),Kinh doanh · 24–24
+158,1,18.0,18.0,18.0,73402 Tài chính – ngân hàng – bảo hiểm (1),VAA [HHK] (1),Tài chính – ngân hàng – bảo hiểm · 18–18
+159,1,22.0,22.0,22.0,73404 ví dụ Quản trị nhân lực (1),VAA [HHK] (1),ví dụ Quản trị nhân lực · 22–22
+160,1,19.0,19.0,19.0,74802 Công nghệ thông tin (1),VAA [HHK] (1),Công nghệ thông tin · 19–19
+161,1,19.0,19.0,19.0,74802 Công nghệ thông tin (1),VAA [HHK] (1),Công nghệ thông tin · 19–19
+162,1,19.0,19.0,19.0,74802 Công nghệ thông tin (1),VAA [HHK] (1),Công nghệ thông tin · 19–19
+163,1,24.0,24.0,24.0,75101 ví dụ Công nghệ kỹ thuật công trình xây dựng (1),VAA [HHK] (1),ví dụ Công nghệ kỹ thuật công trình xây dựng · 24–24
+164,1,23.0,23.0,23.0,75101 ví dụ Công nghệ kỹ thuật công trình xây dựng (1),VAA [HHK] (1),ví dụ Công nghệ kỹ thuật công trình xây dựng · 23–23
+165,1,22.0,22.0,22.0,75103 ví dụ Công nghệ kỹ thuật điện tử - viễn thông (1),VAA [HHK] (1),ví dụ Công nghệ kỹ thuật điện tử - viễn thông · 22–22
+166,1,21.0,21.0,21.0,75103 ví dụ Công nghệ kỹ thuật điện tử - viễn thông (1),VAA [HHK] (1),ví dụ Công nghệ kỹ thuật điện tử - viễn thông · 21–21
+167,1,23.0,23.0,23.0,75103 ví dụ Công nghệ kỹ thuật điện tử - viễn thông (1),VAA [HHK] (1),ví dụ Công nghệ kỹ thuật điện tử - viễn thông · 23–23
+168,1,24.0,24.0,24.0,75103 ví dụ Công nghệ kỹ thuật điều khiển và tự động hóa (1),VAA [HHK] (1),ví dụ Công nghệ kỹ thuật điều khiển và tự động hóa · 24–24
+169,1,23.0,23.0,23.0,75103 ví dụ Công nghệ kỹ thuật điều khiển và tự động hóa (1),VAA [HHK] (1),ví dụ Công nghệ kỹ thuật điều khiển và tự động hóa · 23–23
+170,1,26.0,26.0,26.0,75201 Kỹ thuật cơ khí (1),VAA [HHK] (1),Kỹ thuật cơ khí · 26–26
+171,1,25.0,25.0,25.0,75201 Kỹ thuật cơ khí (1),VAA [HHK] (1),Kỹ thuật cơ khí · 25–25
+172,1,25.5,25.5,25.5,75201 Kỹ thuật cơ khí (1),VAA [HHK] (1),Kỹ thuật cơ khí · 25.5–25.5
+173,1,22.0,22.0,22.0,75201 Kỹ thuật cơ khí (1),VAA [HHK] (1),Kỹ thuật cơ khí · 22–22
+174,1,18.0,18.0,18.0,75801 ví dụ Kiến trúc cảnh quan (1),VAA [HHK] (1),ví dụ Kiến trúc cảnh quan · 18–18
+175,1,26.0,26.0,26.0,78101 Du lịch (1),VAA [HHK] (1),Du lịch · 26–26
+176,1,18.0,18.0,18.0,78101 Du lịch (1),VAA [HHK] (1),Du lịch · 18–18
+177,1,23.0,23.0,23.0,78101 Du lịch (1),VAA [HHK] (1),Du lịch · 23–23
+178,1,22.0,22.0,22.0,78101 Du lịch (1),VAA [HHK] (1),Du lịch · 22–22
+179,1,24.0,24.0,24.0,78101 Du lịch (1),VAA [HHK] (1),Du lịch · 24–24
+180,1,26.5,26.5,26.5,78401 ví dụ Quản lý hoạt động bay (1),VAA [HHK] (1),ví dụ Quản lý hoạt động bay · 26.5–26.5
+181,1,27.5,27.5,27.5,78401 ví dụ Quản lý hoạt động bay (1),VAA [HHK] (1),ví dụ Quản lý hoạt động bay · 27.5–27.5
+182,1,24.0,24.0,24.0,78401 ví dụ Kinh tế vận tải (1),VAA [HHK] (1),ví dụ Kinh tế vận tải · 24–24
+183,1,21.0,21.0,21.0,78401 ví dụ Kinh tế vận tải (1),VAA [HHK] (1),ví dụ Kinh tế vận tải · 21–21
+184,1,22.0,22.0,22.0,78401 ví dụ Kinh tế vận tải (1),VAA [HHK] (1),ví dụ Kinh tế vận tải · 22–22
+185,1,23.25,23.25,23.25,71402 Đào tạo giáo viên (1),HNMU [HNM] (1),Đào tạo giáo viên · 23.25–23.25
+186,1,21.25,21.25,21.25,78103 ví dụ Huấn luyện thể thao (1),HNMU [HNM] (1),ví dụ Huấn luyện thể thao · 21.25–21.25
+187,1,16.0,16.0,16.0,73106 ví dụ Việt Nam học (1),HPU [HPU] (1),ví dụ Việt Nam học · 16–16
+188,1,18.5,18.5,18.5,73401 Kinh doanh (1),HPU [HPU] (1),Kinh doanh · 18.5–18.5
+189,1,16.0,16.0,16.0,74802 Công nghệ thông tin (1),HPU [HPU] (1),Công nghệ thông tin · 16–16
+190,1,18.0,18.0,18.0,"75103 ví dụ Công nghệ kỹ thuật điện, điện tử (1)",HPU [HPU] (1),"ví dụ Công nghệ kỹ thuật điện, điện tử · 18–18"
+191,1,15.0,15.0,15.0,75203 ví dụ Kỹ thuật môi trường (1),HPU [HPU] (1),ví dụ Kỹ thuật môi trường · 15–15
+192,1,19.0,19.0,19.0,,AOF [HTC] (1),Chưa rõ nhóm · 19–19
+193,1,24.75,24.75,24.75,73102 ví dụ Xây dựng Đảng và chính quyền nhà nước (1),POC [LCH] (1),ví dụ Xây dựng Đảng và chính quyền nhà nước · 24.75–24.75
+194,1,25.25,25.25,25.25,73102 ví dụ Xây dựng Đảng và chính quyền nhà nước (1),POC [LCH] (1),ví dụ Xây dựng Đảng và chính quyền nhà nước · 25.25–25.25
+195,1,25.75,25.75,25.75,73102 ví dụ Xây dựng Đảng và chính quyền nhà nước (1),POC [LCH] (1),ví dụ Xây dựng Đảng và chính quyền nhà nước · 25.75–25.75
+196,1,21.5,21.5,21.5,73102 ví dụ Xây dựng Đảng và chính quyền nhà nước (1),POC [LCH] (1),ví dụ Xây dựng Đảng và chính quyền nhà nước · 21.5–21.5
+197,1,21.5,21.5,21.5,73102 ví dụ Xây dựng Đảng và chính quyền nhà nước (1),POC [LCH] (1),ví dụ Xây dựng Đảng và chính quyền nhà nước · 21.5–21.5
+198,1,20.8,20.8,20.8,73102 ví dụ Xây dựng Đảng và chính quyền nhà nước (1),POC [LCH] (1),ví dụ Xây dựng Đảng và chính quyền nhà nước · 20.8–20.8
+199,1,18.0,18.0,18.0,75801 ví dụ Thiết kế nội thất (1),VNUF2 [LNS] (1),ví dụ Thiết kế nội thất · 18–18
+200,1,29.76,29.76,29.76,72202 Ngôn ngữ và văn hóa nước ngoài (1),MSA [NQH] (1),Ngôn ngữ và văn hóa nước ngoài · 29.76–29.76
+201,1,27.61,27.61,27.61,78602 ví dụ Trinh sát kỹ thuật (1),MSA [NQH] (1),ví dụ Trinh sát kỹ thuật · 27.61–27.61
+202,1,26.03,26.03,26.03,78602 ví dụ Trinh sát kỹ thuật (1),MSA [NQH] (1),ví dụ Trinh sát kỹ thuật · 26.03–26.03
+203,1,15.0,15.0,15.0,72102 ví dụ Thanh nhạc (1),NTTU [NTT] (1),ví dụ Thanh nhạc · 15–15
+204,1,15.0,15.0,15.0,72102 ví dụ Piano (1),NTTU [NTT] (1),ví dụ Piano · 15–15
+205,1,15.0,15.0,15.0,72102 ví dụ Biên đạo múa (1),NTTU [NTT] (1),ví dụ Biên đạo múa · 15–15
+206,1,15.0,15.0,15.0,75102 Công nghệ kỹ thuật cơ khí (1),NTTU [NTT] (1),Công nghệ kỹ thuật cơ khí · 15–15
+207,1,23.5,23.5,23.5,"78602 ví dụ Chỉ huy Tham mưu Phòng không, Không quân và Tác chiến điện tử (1)",Học Viện Phòng Không – Không Quân [PKH] (1),"ví dụ Chỉ huy Tham mưu Phòng không, Không quân và Tác chiến điện tử · 23.5–23.5"
+208,1,21.85,21.85,21.85,"78602 ví dụ Chỉ huy Tham mưu Phòng không, Không quân và Tác chiến điện tử (1)",Học Viện Phòng Không – Không Quân [PKH] (1),"ví dụ Chỉ huy Tham mưu Phòng không, Không quân và Tác chiến điện tử · 21.85–21.85"
+209,1,20.75,20.75,20.75,,HSB [QHD] (1),Chưa rõ nhóm · 20.75–20.75
+210,1,20.75,20.75,20.75,75801 ví dụ Quản lý đô thị và công trình (1),VNU-SIS [QHK] (1),ví dụ Quản lý đô thị và công trình · 20.75–20.75
+211,1,19.5,19.5,19.5,,UED [QHS] (1),Chưa rõ nhóm · 19.5–19.5
+212,1,22.0,22.0,22.0,71402 Đào tạo giáo viên (1),SGU [SGD] (1),Đào tạo giáo viên · 22–22
+213,1,20.75,20.75,20.75,71402 Đào tạo giáo viên (1),SGU [SGD] (1),Đào tạo giáo viên · 20.75–20.75
+214,1,17.5,17.5,17.5,74601 ví dụ Toán ứng dụng (1),HPU2 [SP2] (1),ví dụ Toán ứng dụng · 17.5–17.5
+215,1,23.18,23.18,23.18,78103 ví dụ Quản lý thể dục thể thao (1),HPU2 [SP2] (1),ví dụ Quản lý thể dục thể thao · 23.18–23.18
+216,1,22.25,22.25,22.25,71402 Đào tạo giáo viên (1),HNUE [SPH] (1),Đào tạo giáo viên · 22.25–22.25
+217,1,26.63,26.63,26.63,71402 Đào tạo giáo viên (1),HNUE [SPH] (1),Đào tạo giáo viên · 26.63–26.63
+218,1,23.43,23.43,23.43,71402 Đào tạo giáo viên (1),HNUE [SPH] (1),Đào tạo giáo viên · 23.43–23.43
+219,1,20.6,20.6,20.6,71402 Đào tạo giáo viên (1),HNUE [SPH] (1),Đào tạo giáo viên · 20.6–20.6
+220,1,23.25,23.25,23.25,72104 ví dụ Thiết kế đồ họa (1),HCMUTE [SPK] (1),ví dụ Thiết kế đồ họa · 23.25–23.25
+221,1,21.86,21.86,21.86,74202 ví dụ Sinh học ứng dụng (1),HCMUE [SPS] (1),ví dụ Sinh học ứng dụng · 21.86–21.86
+222,1,27.04,27.04,27.04,71402 Đào tạo giáo viên (1),UPES [TDH] (1),Đào tạo giáo viên · 27.04–27.04
+223,1,15.0,15.0,15.0,72104 ví dụ Âm nhạc (1),TDMU [TDM] (1),ví dụ Âm nhạc · 15–15
+224,1,12.5,12.5,12.5,72202 Ngôn ngữ và văn hóa nước ngoài (1),TDMU [TDM] (1),Ngôn ngữ và văn hóa nước ngoài · 12.5–12.5
+225,1,24.4,24.4,24.4,78602 ví dụ Chỉ huy tham mưu Tăng Thiết giáp (1),MCTAO [TGH] (1),ví dụ Chỉ huy tham mưu Tăng Thiết giáp · 24.4–24.4
+226,1,22.85,22.85,22.85,78602 ví dụ Chỉ huy tham mưu Tăng Thiết giáp (1),MCTAO [TGH] (1),ví dụ Chỉ huy tham mưu Tăng Thiết giáp · 22.85–22.85
+227,1,21.75,21.75,21.75,71402 Đào tạo giáo viên (1),HPUni [THP] (1),Đào tạo giáo viên · 21.75–21.75
+228,1,21.55,21.55,21.55,71402 Đào tạo giáo viên (1),KGU [TKG] (1),Đào tạo giáo viên · 21.55–21.55
+229,1,18.0,18.0,18.0,72201 ví dụ Tiếng Việt và văn hóa Việt Nam (1),KGU [TKG] (1),ví dụ Tiếng Việt và văn hóa Việt Nam · 18–18
+230,1,20.25,20.25,20.25,72201 ví dụ Sáng tác văn học (1),HUC [VHH] (1),ví dụ Sáng tác văn học · 20.25–20.25
+231,1,16.25,16.25,16.25,77204 ví dụ Dinh dưỡng (1),NDUN [YDD] (1),ví dụ Dinh dưỡng · 16.25–16.25
