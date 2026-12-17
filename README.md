@@ -5,6 +5,26 @@ Dữ liệu điểm chuẩn 2022–2026 gồm **94.440 dòng sạch** của 294 
 
 **Web công khai:** <https://diemthidaihoc.com>
 
+## Bài tập cá nhân SNA (mạng G5)
+
+G5 nối các chương trình có thể thay thế nhau khi xếp nguyện vọng. Mạng THPT 2026 có **5.577 nút và 91.478 cạnh**. [Đọc báo cáo](data/g5/bao_cao.md) · [Dữ liệu thực hành Colab](data/colab/README.md).
+
+| Yêu cầu | Tệp đối chiếu |
+|---|---|
+| ≥ 5.000 nút, quan hệ, trọng số và thuộc tính | [Mã dựng mạng](sna/g5.py), [nút](data/g5/nodes.csv), [cạnh](data/g5/edges.csv) |
+| Bậc và trung gian | [Top 10 bậc](data/g5/top_degree.csv), [top 10 trung gian](data/g5/top_betweenness.csv), [phân bố bậc](data/g5/fig_degree_distribution.png) |
+| Thành phần liên thông, khoảng cách xa nhất và đường đi ngắn nhất | [Thành phần](data/g5/components.csv), [độ đo](data/g5/summary.json), [phân bố](data/g5/distance_distribution.csv), [ba đường đi](data/g5/shortest_paths.md) |
+| Phát hiện cộng đồng Louvain | [Cộng đồng và nhãn](data/g5/communities.csv) |
+| Trực quan hóa và báo cáo | [Mạng Gephi](data/g5/g5_2026.gexf), [báo cáo G5](data/g5/bao_cao.md) |
+
+Chạy trong PowerShell từ thư mục gốc sau khi có `data/eduradar.db` và ba JSON BKA, NTH, KHA trong `data/raw/cutoff/2026/`. Các tệp nguồn này ở máy cục bộ. Có thể xem ngay kết quả đã lưu trong [data/g5/](data/g5/).
+
+```powershell
+.venv\Scripts\python.exe -m sna.g5 --year 2026 --gap 1.0
+```
+
+Trong Gephi, mở GEXF dưới dạng vô hướng, chọn màu nút theo `community` (Partition), kích thước theo `degree` (Ranking) và chạy ForceAtlas 2.
+
 ## Cài đặt
 
 Dùng Python 3.12 và chạy lệnh tại thư mục repo. Với `uv`:

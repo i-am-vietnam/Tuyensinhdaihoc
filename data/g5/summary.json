@@ -1,0 +1,46 @@
+{
+  "year": 2026,
+  "gap": 1.0,
+  "funnel": {
+    "THPT": 6763,
+    "flag=''": 6737,
+    "scale_max=30": 6737,
+    "score>0": 6737
+  },
+  "nodes": 5577,
+  "edges": 91478,
+  "edge_types": {
+    "cung_truong": 46966,
+    "cung_nganh": 44512
+  },
+  "density": 0.005883330516373227,
+  "clustering": 0.5685793565092088,
+  "components": 210,
+  "component_sizes": {
+    "5327": 1,
+    "5": 1,
+    "4": 1,
+    "3": 8,
+    "2": 18,
+    "1": 181
+  },
+  "lcc": 5327,
+  "lcc_pct": 95.5173032096109,
+  "isolates": 181,
+  "diameter": 19,
+  "radius": 10,
+  "center": 334,
+  "periphery": 7,
+  "avg_path": 6.260100434229974,
+  "communities": 231,
+  "modularity": 0.7044042445144458,
+  "seconds": {
+    "load": 7.869,
+    "basic": 3.756,
+    "betweenness": 380.912,
+    "eccentricity": 88.578,
+    "paths": 0.037,
+    "louvain": 2.968,
+    "export": 9.483
+  }
+}
