@@ -263,6 +263,7 @@ def export_graph(graph, year):
         .replace('title="relation"', 'title="type"')
         .encode()
     )
+    xml = b'<?xml version="1.0" encoding="UTF-8"?>\n' + xml
     if len(xml) > 50_000_000:
         path = path.with_suffix(".gexf.gz")
         xml = gzip.compress(xml, mtime=0)
